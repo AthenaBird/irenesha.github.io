@@ -29,24 +29,72 @@
 			.bird-log-filters input {
 				width: 100%;
 			}
-			/* Row gap lives below the caption (padding-bottom), not above the
-			   photo (padding-top), so each label reads as belonging to the
-			   image directly above it. */
-			#life-list-grid.gtr-uniform {
-				margin-top: 0;
+			/* Square tiles separated by a thin white line, with the species
+			   name overlaid on the bottom-left corner of each one. */
+			#life-list-grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 4px;
+				background: #fff;
 			}
-			#life-list-grid.gtr-uniform > * {
-				padding-top: 0;
-				padding-bottom: 1.5em;
+			@media screen and (max-width: 980px) {
+				#life-list-grid {
+					grid-template-columns: repeat(2, 1fr);
+				}
 			}
-			#life-list-grid .image.thumb {
-				margin-bottom: 0;
+			/* Featured photo spans a 2x2 block of tiles, except in the
+			   single-column layout where it stays a normal 1x1 tile. */
+			.bird-tile--featured {
+				grid-column: span 2;
+				grid-row: span 2;
+			}
+			.bird-tile--featured .bird-tile-caption {
+				font-size: 1em;
+			}
+			@media screen and (max-width: 480px) {
+				#life-list-grid {
+					grid-template-columns: 1fr;
+				}
+				.bird-tile--featured {
+					grid-column: span 1;
+					grid-row: span 1;
+				}
+				.bird-tile--featured .bird-tile-caption {
+					font-size: 0.85em;
+				}
+			}
+			#life-list-grid[hidden],
+			#nj-checklist[hidden] {
+				display: none;
+			}
+			.bird-tile {
+				position: relative;
 				display: block;
-			}
-			#life-list-grid .image.thumb img {
 				aspect-ratio: 1 / 1;
-				object-fit: cover;
+				overflow: hidden;
 				cursor: pointer;
+			}
+			.bird-tile img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				transition: transform 0.3s ease;
+			}
+			.bird-tile:hover img {
+				transform: scale(1.03);
+			}
+			.bird-tile-caption {
+				position: absolute;
+				left: 0;
+				bottom: 0;
+				max-width: 100%;
+				padding: 0.35em 0.75em;
+				background: rgba(40, 40, 40, 0.6);
+				color: #fff;
+				font-weight: 600;
+				font-size: 0.85em;
+				line-height: 1.3;
 			}
 			.bird-log-lightbox {
 				display: none;
@@ -127,15 +175,102 @@
 					padding: 0.2em;
 				}
 			}
-			.bird-card-caption {
-				margin-top: 0.1em;
-				margin-bottom: 0;
+			/* Photos / NJ checklist view toggle */
+			.bird-log-view-toggle {
+				display: inline-flex;
+				border: solid 3px #efefef;
+				border-radius: 0.35em;
+				margin-bottom: 1.5em;
+				overflow: hidden;
 			}
-			.bird-card-caption .common-name {
-				font-weight: 600;
-				display: block;
+			.bird-log-view-toggle button {
+				background: transparent;
+				border: none;
+				color: #787878;
+				cursor: pointer;
+				font: inherit;
 				font-size: 0.9em;
-				line-height: 1.2;
+				padding: 0.5em 1.25em;
+				transition: background-color 0.2s ease, color 0.2s ease;
+			}
+			.bird-log-view-toggle button + button {
+				border-left: solid 3px #efefef;
+			}
+			.bird-log-view-toggle button:hover {
+				color: #49bf9d;
+			}
+			.bird-log-view-toggle button.is-active {
+				background: #49bf9d;
+				color: #fff;
+			}
+			body.is-checklist-view #sortBy {
+				display: none;
+			}
+			/* NJ state checklist: one block per family, a row per species.
+			   Unseen species are grayed out; seen ones are filled in. */
+			.nj-checklist-summary {
+				color: #999;
+				margin-bottom: 1.5em;
+			}
+			.nj-family {
+				margin-bottom: 2em;
+			}
+			.nj-family-name {
+				margin-bottom: 0.6em;
+			}
+			.nj-family-count {
+				color: #999;
+				font-weight: 400;
+				font-size: 0.8em;
+				margin-left: 0.4em;
+			}
+			ul.nj-species-list {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+				gap: 4px;
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			ul.nj-species-list li {
+				padding: 0.4em 0.8em;
+				border-radius: 0.25em;
+				font-size: 0.9em;
+				line-height: 1.3;
+				background: #f4f4f4;
+				color: #b8b8b8;
+			}
+			/* Seen rows use a centered strip of the bird's own photo, cropped to
+			   fill the bar, under a gray wash so the white text stays readable. */
+			ul.nj-species-list li.is-seen {
+				background-color: #787878;
+				background-image: linear-gradient(rgba(40, 40, 40, 0.45), rgba(40, 40, 40, 0.45)), var(--row-photo, none);
+				background-position: center;
+				background-size: cover;
+				color: #fff;
+				font-weight: 600;
+				text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+				cursor: pointer;
+			}
+			ul.nj-species-list li.is-seen:hover {
+				background-image: linear-gradient(rgba(40, 40, 40, 0.3), rgba(40, 40, 40, 0.3)), var(--row-photo, none);
+			}
+			/* Ungrouped block of logged species that aren't on the NJ list */
+			.nj-others {
+				border-top: solid 2px #efefef;
+				padding-top: 1.5em;
+			}
+			ul.nj-species-list li .nj-row-date {
+				float: right;
+				font-weight: 400;
+				font-size: 0.85em;
+				opacity: 0.9;
+				margin-left: 0.5em;
+			}
+			.nj-extinct {
+				font-size: 0.8em;
+				font-style: italic;
+				margin-left: 0.3em;
 			}
 			.bird-log-empty,
 			.bird-log-error {
@@ -165,6 +300,11 @@
 
 						<p id="bird-log-stats" class="bird-log-stats">Loading your life list...</p>
 
+						<div class="bird-log-view-toggle" role="group" aria-label="Display as">
+							<button type="button" data-view="photos" class="is-active" aria-pressed="true">Photos</button>
+							<button type="button" data-view="checklist" aria-pressed="false">NJ checklist</button>
+						</div>
+
 						<div class="bird-log-filters">
 							<input type="text" id="filterText" placeholder="Search species..." />
 							<select id="sortBy">
@@ -178,7 +318,8 @@
 
 				<!-- Two: Life List gallery -->
 					<section id="two">
-						<div id="life-list-grid" class="row gtr-uniform"></div>
+						<div id="life-list-grid"></div>
+						<div id="nj-checklist" hidden></div>
 						<p id="life-list-empty" class="bird-log-empty" style="display: none;">No birds logged yet -- check back soon!</p>
 						<p id="bird-log-error" class="bird-log-error" style="display: none;"></p>
 					</section>
@@ -208,6 +349,7 @@
 		<!-- Bird Log data (Supabase) -->
 			<script type="module">
 			import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+			import { NJ_STATE_LIST } from "./nj-state-list.js";
 
 			// TODO: replace with your Supabase project's values
 			// (Project Settings > API in the Supabase dashboard).
@@ -217,10 +359,11 @@
 			const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5vamxrZXJ1bmplZGRjZmZ1dmJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MjkwNTYsImV4cCI6MjEwMTAwNTA1Nn0.Z5bNSne87PE8roXB81LCtiUf64kgRJh17QLgkh2N3Qk";
 			const BIRD_PHOTOS_BUCKET = "bird-photos";
 
-			// Official New Jersey state checklist total, per the NJ Bird Records
-			// Committee (njbrc.com/index.php/state-and-review-lists), updated
-			// March 2026. Update this number if/when the NJBRC revises their count.
-			const NJ_STATE_LIST_TOTAL = 508;
+			// Official New Jersey state checklist, per the NJ Bird Records
+			// Committee (njbrc.com/index.php/state-and-review-lists). The species
+			// list itself lives in nj-state-list.js; update that file if/when the
+			// NJBRC revises the list.
+			const NJ_STATE_LIST_TOTAL = NJ_STATE_LIST.reduce((n, f) => n + f.species.length, 0);
 
 			const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -237,6 +380,32 @@
 
 			let lifeList = [];
 			let sightingsBySpecies = new Map();
+			let currentView = "photos";
+
+			// Must match norm() in the script that generated nj-state-list.js:
+			// lowercase, drop "(...)" notes, keep only letters and "/".
+			function normName(str) {
+				return (str || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z\/]/g, "");
+			}
+
+			// Maps each NJ list species name to the logged life-list entry for it
+			// (matched on common or scientific name, including older spellings).
+			function matchNjSpecies() {
+				const byKey = new Map();
+				for (const b of lifeList) {
+					byKey.set(normName(b.species_common_name), b);
+					if (b.species_scientific_name) byKey.set(normName(b.species_scientific_name), b);
+				}
+				const seen = new Map();
+				for (const family of NJ_STATE_LIST) {
+					for (const sp of family.species) {
+						const hit = sp.keys.map((k) => byKey.get(k)).find(Boolean);
+						if (hit) seen.set(sp.name, hit);
+					}
+				}
+				return seen;
+			}
+			let njSeen = new Map();
 
 			const lightbox = document.getElementById("bird-log-lightbox");
 			const lightboxImg = lightbox.querySelector("img");
@@ -254,6 +423,17 @@
 					year: "numeric",
 					month: "long",
 					day: "numeric",
+					timeZone: "UTC",
+				});
+			}
+
+			// e.g. "Mar 2026", for the first-seen date on non-NJ checklist rows.
+			function formatShortDate(dateStr) {
+				if (!dateStr) return "";
+				const [y, m, d] = dateStr.split("-").map(Number);
+				return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, {
+					year: "numeric",
+					month: "short",
 					timeZone: "UTC",
 				});
 			}
@@ -317,13 +497,21 @@
 				return text.toLowerCase().includes(query);
 			}
 
+			// Species marked "hidden from photo grid" in the Bird Log app. They
+			// still count on the NJ checklist (and open their photos from there);
+			// they're only left out of the photo grid and the featured pick.
+			function isHiddenFromGrid(speciesName) {
+				return lifeList.some((b) => b.species_common_name === speciesName && b.hide_from_grid);
+			}
+
 			// Picks one random photo from all sightings, once per page load
 			// (cached so filtering/sorting doesn't swap it out).
 			let featuredPhoto = null;
 			function getPhotoOfTheDay() {
 				if (featuredPhoto) return featuredPhoto;
 				const all = [];
-				for (const list of sightingsBySpecies.values()) {
+				for (const [species, list] of sightingsBySpecies) {
+					if (isHiddenFromGrid(species)) continue;
 					for (const s of list) if (s.photo_path) all.push(s);
 				}
 				if (!all.length) return null;
@@ -337,9 +525,10 @@
 
 				let filtered = lifeList.filter(
 					(b) =>
-						!query ||
+						!b.hide_from_grid &&
+						(!query ||
 						matchesFilter(b.species_common_name, query) ||
-						matchesFilter(b.species_scientific_name || "", query)
+						matchesFilter(b.species_scientific_name || "", query))
 				);
 
 				filtered = filtered.slice().sort((a, b) => {
@@ -353,35 +542,27 @@
 				const potd = query ? null : getPhotoOfTheDay();
 				const potdHtml = potd
 					? `
-					<div class="col-4 col-6-medium col-12-small">
-						<span class="image thumb fit">
-							<img
-								src="${photoUrl(potd.photo_path, potd.photo_version)}"
-								alt="${escapeHtml(potd.species_common_name)}"
-								data-species="${escapeHtml(potd.species_common_name)}"
-								data-cover-sighting-id="${escapeHtml(potd.id)}"
-							/>
-						</span>
-						<div class="bird-card-caption">
-							<span class="common-name">Featured bird picture: ${escapeHtml(potd.species_common_name)}</span>
-						</div>
+					<div class="bird-tile bird-tile--featured">
+						<img
+							src="${photoUrl(potd.photo_path, potd.photo_version)}"
+							alt="${escapeHtml(potd.species_common_name)}"
+							data-species="${escapeHtml(potd.species_common_name)}"
+							data-cover-sighting-id="${escapeHtml(potd.id)}"
+						/>
+						<span class="bird-tile-caption">Featured bird picture: ${escapeHtml(potd.species_common_name)}</span>
 					</div>`
 					: "";
 				grid.innerHTML = potdHtml + filtered
 					.map(
 						(b) => `
-					<div class="col-4 col-6-medium col-12-small">
-						<span class="image thumb fit">
-							<img
-								src="${photoUrl(b.photo_path, b.photo_version)}"
-								alt="${escapeHtml(b.species_common_name)}"
-								data-species="${escapeHtml(b.species_common_name)}"
-								data-cover-sighting-id="${escapeHtml(b.cover_sighting_id)}"
-							/>
-						</span>
-						<div class="bird-card-caption">
-							<span class="common-name">${escapeHtml(b.species_common_name)}</span>
-						</div>
+					<div class="bird-tile">
+						<img
+							src="${photoUrl(b.photo_path, b.photo_version)}"
+							alt="${escapeHtml(b.species_common_name)}"
+							data-species="${escapeHtml(b.species_common_name)}"
+							data-cover-sighting-id="${escapeHtml(b.cover_sighting_id)}"
+						/>
+						<span class="bird-tile-caption">${escapeHtml(b.species_common_name)}</span>
 					</div>`
 					)
 					.join("");
@@ -389,11 +570,101 @@
 				document.getElementById("life-list-empty").style.display = filtered.length ? "none" : "block";
 
 				const totalSightings = lifeList.reduce((sum, b) => sum + b.sighting_count, 0);
-				const njPercent = ((lifeList.length / NJ_STATE_LIST_TOTAL) * 100).toFixed(1);
+				const njPercent = ((njSeen.size / NJ_STATE_LIST_TOTAL) * 100).toFixed(1);
 				document.getElementById("bird-log-stats").textContent =
 					`${lifeList.length} species | ${totalSightings} sightings logged | ` +
 					`${njPercent}% of the ${NJ_STATE_LIST_TOTAL} species on the NJ state list`;
 			}
+
+			function renderChecklist() {
+				const query = document.getElementById("filterText").value.trim().toLowerCase();
+				let html = `<p class="nj-checklist-summary">${njSeen.size} of ${NJ_STATE_LIST_TOTAL} species on the NJ state list seen</p>`;
+				let anyShown = false;
+
+				for (const family of NJ_STATE_LIST) {
+					const shown = family.species.filter(
+						(sp) => !query || matchesFilter(sp.name, query) || matchesFilter(sp.sci, query)
+					);
+					if (!shown.length) continue;
+					anyShown = true;
+
+					const seenCount = family.species.filter((sp) => njSeen.has(sp.name)).length;
+					const rows = shown
+						.map((sp) => {
+							const hit = njSeen.get(sp.name);
+							const extinct = sp.ex ? `<span class="nj-extinct">extinct</span>` : "";
+							return hit
+								? `<li class="is-seen" style="--row-photo: url('${escapeHtml(photoUrl(hit.photo_path, hit.photo_version))}')" data-species="${escapeHtml(hit.species_common_name)}" data-cover-sighting-id="${escapeHtml(hit.cover_sighting_id)}" title="${escapeHtml(sp.sci)}">${escapeHtml(sp.name)}${extinct}</li>`
+								: `<li title="${escapeHtml(sp.sci)}">${escapeHtml(sp.name)}${extinct}</li>`;
+						})
+						.join("");
+
+					html += `
+					<div class="nj-family">
+						<h3 class="nj-family-name">${escapeHtml(family.family)}<span class="nj-family-count">${seenCount} / ${family.species.length}</span></h3>
+						<ul class="nj-species-list">${rows}</ul>
+					</div>`;
+				}
+
+				// Logged species that aren't on the NJ list (e.g. from elsewhere in
+				// the US or Puerto Rico): one ungrouped block at the very bottom,
+				// newest first-seen date first.
+				const njMatched = new Set([...njSeen.values()].map((b) => b.species_common_name));
+				const others = lifeList
+					.filter((b) => !njMatched.has(b.species_common_name))
+					.filter(
+						(b) =>
+							!query ||
+							matchesFilter(b.species_common_name, query) ||
+							matchesFilter(b.species_scientific_name || "", query)
+					)
+					.sort(
+						(a, b) =>
+							new Date(b.first_seen_date) - new Date(a.first_seen_date) ||
+							a.species_common_name.localeCompare(b.species_common_name)
+					);
+				if (others.length) {
+					anyShown = true;
+					const rows = others
+						.map(
+							(b) =>
+								`<li class="is-seen" style="--row-photo: url('${escapeHtml(photoUrl(b.photo_path, b.photo_version))}')" data-species="${escapeHtml(b.species_common_name)}" data-cover-sighting-id="${escapeHtml(b.cover_sighting_id)}" title="${escapeHtml(b.species_scientific_name || "")}">${escapeHtml(b.species_common_name)}<span class="nj-row-date">${escapeHtml(formatShortDate(b.first_seen_date))}</span></li>`
+						)
+						.join("");
+					html += `
+					<div class="nj-family nj-others">
+						<h3 class="nj-family-name">Not on the NJ list<span class="nj-family-count">${others.length}</span></h3>
+						<ul class="nj-species-list">${rows}</ul>
+					</div>`;
+				}
+
+				if (!anyShown) html += `<p class="bird-log-empty">No species match your search.</p>`;
+				document.getElementById("nj-checklist").innerHTML = html;
+			}
+
+			function render() {
+				const isChecklist = currentView === "checklist";
+				document.body.classList.toggle("is-checklist-view", isChecklist);
+				document.getElementById("life-list-grid").hidden = isChecklist;
+				document.getElementById("nj-checklist").hidden = !isChecklist;
+				renderLifeList();
+				if (isChecklist) {
+					document.getElementById("life-list-empty").style.display = "none";
+					renderChecklist();
+				}
+			}
+
+			document.querySelectorAll(".bird-log-view-toggle button").forEach((btn) => {
+				btn.addEventListener("click", () => {
+					currentView = btn.dataset.view;
+					document.querySelectorAll(".bird-log-view-toggle button").forEach((b) => {
+						const active = b === btn;
+						b.classList.toggle("is-active", active);
+						b.setAttribute("aria-pressed", String(active));
+					});
+					render();
+				});
+			});
 
 			function buildSightingsBySpecies(sightings) {
 				const map = new Map();
@@ -428,22 +699,30 @@
 
 				lifeList = lifeListRes.data;
 				sightingsBySpecies = buildSightingsBySpecies(sightingsRes.data);
-				renderLifeList();
+				njSeen = matchNjSpecies();
+				render();
 			}
 
-			document.getElementById("filterText").addEventListener("input", renderLifeList);
-			document.getElementById("sortBy").addEventListener("change", renderLifeList);
+			document.getElementById("filterText").addEventListener("input", render);
+			document.getElementById("sortBy").addEventListener("change", render);
+
+			function openSpecies(el) {
+				const photos = sightingsBySpecies.get(el.dataset.species) || [];
+				if (!photos.length) return;
+				const coverIndex = photos.findIndex((p) => p.id === el.dataset.coverSightingId);
+				openLightbox(photos, coverIndex === -1 ? 0 : coverIndex);
+			}
 
 			document.getElementById("life-list-grid").addEventListener("click", (e) => {
-				const thumb = e.target.closest(".image.thumb");
+				const thumb = e.target.closest(".bird-tile");
 				const img = thumb && thumb.querySelector("img");
-				if (!img) return;
+				if (img) openSpecies(img);
+			});
 
-				const photos = sightingsBySpecies.get(img.dataset.species) || [];
-				if (!photos.length) return;
-
-				const coverIndex = photos.findIndex((p) => p.id === img.dataset.coverSightingId);
-				openLightbox(photos, coverIndex === -1 ? 0 : coverIndex);
+			// Clicking a filled-in (seen) checklist row opens its photos.
+			document.getElementById("nj-checklist").addEventListener("click", (e) => {
+				const row = e.target.closest("li.is-seen");
+				if (row) openSpecies(row);
 			});
 
 			loadData();
