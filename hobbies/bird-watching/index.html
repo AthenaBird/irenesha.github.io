@@ -252,6 +252,33 @@
 				text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 				cursor: pointer;
 			}
+			/* Seen without a photo: solid fill in the site's accent color */
+			ul.nj-species-list li.is-seen-only {
+				background: #49bf9d;
+				color: #fff;
+				font-weight: 600;
+			}
+			.nj-legend {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+				margin: -0.75em 0 1.5em;
+			}
+			.nj-legend-item {
+				font-size: 0.8em;
+				padding: 0.2em 0.7em;
+				border-radius: 0.25em;
+				background: #f4f4f4;
+				color: #b8b8b8;
+			}
+			.nj-legend-item.is-seen-only {
+				background: #49bf9d;
+				color: #fff;
+			}
+			.nj-legend-item.is-photo {
+				background: linear-gradient(90deg, #5a5a5a, #8a8a8a);
+				color: #fff;
+			}
 			ul.nj-species-list li.is-seen:hover {
 				background-image: linear-gradient(rgba(40, 40, 40, 0.3), rgba(40, 40, 40, 0.3)), var(--row-photo, none);
 			}
@@ -406,6 +433,13 @@
 				return seen;
 			}
 			let njSeen = new Map();
+			// NJ species marked "seen, no photo" in the Bird Log app's NJ
+			// checklist tab (seen_species table). Photographed ones are left out
+			// so nothing is counted twice.
+			let njSeenNoPhoto = new Set();
+			function njSeenTotal() {
+				return njSeen.size + njSeenNoPhoto.size;
+			}
 
 			const lightbox = document.getElementById("bird-log-lightbox");
 			const lightboxImg = lightbox.querySelector("img");
@@ -570,7 +604,7 @@
 				document.getElementById("life-list-empty").style.display = filtered.length ? "none" : "block";
 
 				const totalSightings = lifeList.reduce((sum, b) => sum + b.sighting_count, 0);
-				const njPercent = ((njSeen.size / NJ_STATE_LIST_TOTAL) * 100).toFixed(1);
+				const njPercent = ((njSeenTotal() / NJ_STATE_LIST_TOTAL) * 100).toFixed(1);
 				document.getElementById("bird-log-stats").textContent =
 					`${lifeList.length} species | ${totalSightings} sightings logged | ` +
 					`${njPercent}% of the ${NJ_STATE_LIST_TOTAL} species on the NJ state list`;
@@ -578,7 +612,12 @@
 
 			function renderChecklist() {
 				const query = document.getElementById("filterText").value.trim().toLowerCase();
-				let html = `<p class="nj-checklist-summary">${njSeen.size} of ${NJ_STATE_LIST_TOTAL} species on the NJ state list seen</p>`;
+				let html = `<p class="nj-checklist-summary">${njSeenTotal()} of ${NJ_STATE_LIST_TOTAL} species on the NJ state list seen` +
+					(njSeenNoPhoto.size ? ` (${njSeen.size} photographed, ${njSeenNoPhoto.size} seen without a photo)` : "") +
+					`</p>`;
+				if (njSeenNoPhoto.size) {
+					html += `<div class="nj-legend"><span class="nj-legend-item is-photo">Photographed</span><span class="nj-legend-item is-seen-only">Seen, no photo</span><span class="nj-legend-item">Not seen yet</span></div>`;
+				}
 				let anyShown = false;
 
 				for (const family of NJ_STATE_LIST) {
@@ -588,14 +627,16 @@
 					if (!shown.length) continue;
 					anyShown = true;
 
-					const seenCount = family.species.filter((sp) => njSeen.has(sp.name)).length;
+					const seenCount = family.species.filter((sp) => njSeen.has(sp.name) || njSeenNoPhoto.has(sp.name)).length;
 					const rows = shown
 						.map((sp) => {
 							const hit = njSeen.get(sp.name);
 							const extinct = sp.ex ? `<span class="nj-extinct">extinct</span>` : "";
 							return hit
 								? `<li class="is-seen" style="--row-photo: url('${escapeHtml(photoUrl(hit.photo_path, hit.photo_version))}')" data-species="${escapeHtml(hit.species_common_name)}" data-cover-sighting-id="${escapeHtml(hit.cover_sighting_id)}" title="${escapeHtml(sp.sci)}">${escapeHtml(sp.name)}${extinct}</li>`
-								: `<li title="${escapeHtml(sp.sci)}">${escapeHtml(sp.name)}${extinct}</li>`;
+								: njSeenNoPhoto.has(sp.name)
+									? `<li class="is-seen-only" title="${escapeHtml(sp.sci)} (seen, no photo)">${escapeHtml(sp.name)}${extinct}</li>`
+									: `<li title="${escapeHtml(sp.sci)}">${escapeHtml(sp.name)}${extinct}</li>`;
 						})
 						.join("");
 
@@ -680,9 +721,10 @@
 			}
 
 			async function loadData() {
-				const [lifeListRes, sightingsRes] = await Promise.all([
+				const [lifeListRes, sightingsRes, seenRes] = await Promise.all([
 					supabase.from("life_list").select("*"),
 					supabase.from("public_sightings").select("*"),
+					supabase.from("seen_species").select("species_name"),
 				]);
 
 				if (lifeListRes.error || sightingsRes.error) {
@@ -700,6 +742,13 @@
 				lifeList = lifeListRes.data;
 				sightingsBySpecies = buildSightingsBySpecies(sightingsRes.data);
 				njSeen = matchNjSpecies();
+				// seen_species is optional: if it can't be read (e.g. the table
+				// hasn't been created yet), just show photographed species.
+				njSeenNoPhoto = new Set(
+					(seenRes.error ? [] : seenRes.data)
+						.map((r) => r.species_name)
+						.filter((name) => !njSeen.has(name))
+				);
 				render();
 			}
 
