@@ -9,7 +9,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 40
@@ -24,7 +24,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 1
@@ -39,7 +39,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 2
@@ -54,7 +54,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000002",
 		"howMany": 300
@@ -69,7 +69,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000003",
 		"howMany": 12
@@ -84,7 +84,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000004"
 	},
@@ -113,7 +113,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 2,
@@ -129,7 +129,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 3
@@ -144,7 +144,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 5
@@ -159,7 +159,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 1
@@ -174,7 +174,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000004",
 		"howMany": 4
@@ -189,7 +189,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000001",
 		"howMany": 1
@@ -204,7 +204,7 @@
 		"lat": 0,
 		"lng": 0,
 		"obsValid": true,
-		"obsReviewed": true,
+		"obsReviewed": false,
 		"locationPrivate": false,
 		"subId": "S000000006",
 		"howMany": 2

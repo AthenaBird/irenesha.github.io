@@ -63,7 +63,9 @@ export function findUnseen({ stateList, lifeList, seenRows, observations }) {
 			place: o.locationPrivate ? "Private place" : shortPlace(o.locName),
 			seenAt: o.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
 			count: o.howMany ?? 0, // 0: present, not counted
-			confirmed: o.obsReviewed === true && o.obsValid === true,
+			// Ordinary reports are valid without a person reviewing them. Only a report
+			// that eBird flagged as unusual, and nobody has accepted yet, is not valid.
+			confirmed: o.obsValid === true,
 			url: o.subId ? `https://ebird.org/checklist/${encodeURIComponent(o.subId)}` : "",
 			obsDt: o.obsDt,
 		}))
