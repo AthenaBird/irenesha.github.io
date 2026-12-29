@@ -5,19 +5,24 @@ export function normName(str) {
 	return (str || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z\/]/g, "");
 }
 
-// Names of the NJ species Irene has seen, by the same rules as the website:
-// anything in life_list (photographed), plus seen_species (seen, no photo).
-export function seenSpecies(stateList, lifeList, seenRows) {
+// What Irene has of each NJ species, as Map(name -> "photo" | "seen" | "unseen"), by the
+// same rules as the website: life_list means photographed, seen_species means seen
+// without a photo, and a species in both is photographed.
+export function speciesStatus({ stateList, lifeList, seenRows }) {
 	const logged = new Set();
 	for (const b of lifeList) {
 		logged.add(normName(b.species_common_name));
 		if (b.species_scientific_name) logged.add(normName(b.species_scientific_name));
 	}
 	const seen = new Set(seenRows.map((r) => r.species_name));
+	const status = new Map();
 	for (const { species } of stateList) {
-		for (const sp of species) if (sp.keys.some((k) => logged.has(k))) seen.add(sp.name);
+		for (const sp of species) {
+			const photo = sp.keys.some((k) => logged.has(k));
+			status.set(sp.name, photo ? "photo" : seen.has(sp.name) ? "seen" : "unseen");
+		}
 	}
-	return seen;
+	return status;
 }
 
 // Domestic birds and escapees share names with wild species but don't count.
@@ -25,50 +30,139 @@ function isCountable(obs) {
 	return obs.exoticCategory !== "X" && !/\(.*domestic.*\)/i.test(obs.comName || "");
 }
 
-// A place name short enough for one line of the widget, cut between words.
-// "Lake Park--North Trail, Mercer, New Jersey, US (40.2, -74.6)" loses its
-// county, state and coordinates; the checklist link still shows them.
-const PLACE_LENGTH = 36;
-export function shortPlace(name) {
-	const place = (name || "")
+// A place name short enough for one line beside the map. It loses its county, state and
+// coordinates first, then its details, then whole words. The checklist link
+// still shows the full name.
+// "Lake Park--North Trail (east), Mercer, New Jersey, US (40.2, -74.6)"
+const PLACE_LENGTH = 22;
+export function shortPlace(name, length = PLACE_LENGTH) {
+	let place = (name || "")
 		.replace(/\(?-?\d+\.\d+, ?-?\d+\.\d+\)?/g, "")
 		.replace(/(, [^,]+)?, (New Jersey|NJ)(,? (US|United States))?\b.*$/i, "")
 		.replace(/\s*--\s*/g, ", ")
 		.trim();
-	if (place.length <= PLACE_LENGTH) return place;
-	const cut = place.slice(0, PLACE_LENGTH + 1);
-	return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : PLACE_LENGTH).replace(/[\s,(&-]+$/, "");
+	if (place.length > length) place = place.replace(/\s*\([^)]*\)/g, "");
+	while (place.length > length && place.includes(", ")) place = place.slice(0, place.lastIndexOf(", "));
+	if (place.length <= length) return place;
+	const cut = place.slice(0, length + 1);
+	return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : length).replace(/[\s,(&-]+$/, "");
 }
 
-// The unseen NJ species among eBird observations: one entry per species, at
-// its most recent report, newest first.
-export function findUnseen({ stateList, lifeList, seenRows, observations }) {
-	const seen = seenSpecies(stateList, lifeList, seenRows);
+// A private place gets no name and no position, so it never shows on the map.
+function whereOf(obs) {
+	if (obs.locationPrivate) return { place: "Private place", lat: null, lng: null, hidden: 1 };
+	const mapped = Number.isFinite(obs.lat) && Number.isFinite(obs.lng);
+	return {
+		place: shortPlace(obs.locName),
+		lat: mapped ? Number(obs.lat.toFixed(4)) : null,
+		lng: mapped ? Number(obs.lng.toFixed(4)) : null,
+	};
+}
+
+// The latest report of each NJ species that Irene has no photo of, as
+// Map(name -> { obs, seen }). `seen` tells the two lists of the widget apart.
+export function findWithoutPhoto({ observations, ...log }) {
+	const status = speciesStatus(log);
 	const byKey = new Map();
-	for (const { species } of stateList) {
+	for (const { species } of log.stateList) {
 		for (const sp of species) for (const k of sp.keys) byKey.set(k, sp);
 	}
 	const found = new Map();
 	for (const obs of observations) {
 		if (!isCountable(obs)) continue;
 		const sp = byKey.get(normName(obs.comName)) || byKey.get(normName(obs.sciName));
-		if (!sp || seen.has(sp.name)) continue;
+		if (!sp || status.get(sp.name) === "photo") continue;
 		const best = found.get(sp.name);
-		if (best && best.obsDt >= obs.obsDt) continue;
-		found.set(sp.name, obs);
+		if (best && best.obs.obsDt >= obs.obsDt) continue;
+		found.set(sp.name, { obs, seen: status.get(sp.name) === "seen" });
 	}
-	return [...found]
-		.map(([name, o]) => ({
-			name,
-			place: o.locationPrivate ? "Private place" : shortPlace(o.locName),
-			seenAt: o.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
-			count: o.howMany ?? 0, // 0: present, not counted
+	return found;
+}
+
+const EARTH_MILES = 3958.8;
+export function milesBetween(a, b) {
+	const rad = Math.PI / 180;
+	const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2
+		+ Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+	return 2 * EARTH_MILES * Math.asin(Math.sqrt(h));
+}
+
+// What the widget needs to show any circle, with or without private places: for each
+// species, its latest report in each case. So a species can have more than one report,
+// such as an older one close by. `limit` is the most birds in each list, newest first.
+// The two lists are birds not seen yet, and all birds without a photo, seen or not.
+export function reportsByRadius({ center, radii, limit, observations, ...log }) {
+	// Rounded up, so a report never slips inside a smaller circle.
+	const milesOf = new Map(observations.map((o) => [o, Math.ceil(milesBetween(center, o))]));
+	const totals = {};
+	const reports = new Map();
+	for (const [places, isShown] of [["public", (o) => !o.locationPrivate], ["all", () => true]]) {
+		totals[places] = { unseen: [], noPhoto: [] };
+		for (const radius of radii) {
+			const near = observations.filter((o) => isShown(o) && milesOf.get(o) <= radius);
+			const noPhoto = [...findWithoutPhoto({ ...log, observations: near })]
+				.sort(([a, x], [b, y]) => y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
+			const lists = { unseen: noPhoto.filter(([, f]) => !f.seen), noPhoto };
+			for (const [list, birds] of Object.entries(lists)) {
+				totals[places][list].push(birds.length);
+				for (const [name, { obs, seen }] of birds.slice(0, limit)) reports.set(obs, { name, seen, obs, miles: milesOf.get(obs) });
+			}
+		}
+	}
+	return { totals, reports: [...reports.values()] };
+}
+
+// Packs the reports small, because the widget takes 16 KB at most:
+// places: [name, lat, lng], with a 1 after a private one, and birds: { name, seen, reports: [[miles, index of the place,
+// time, confirmed, days in a row, checklist]] } with the newest report first.
+export function pack(reports) {
+	const places = [];
+	const indexOf = new Map();
+	const birds = new Map();
+	for (const { name, seen, obs, miles, streak } of [...reports].sort((a, b) => b.obs.obsDt.localeCompare(a.obs.obsDt) || a.name.localeCompare(b.name))) {
+		const { place, lat, lng, hidden } = whereOf(obs);
+		const key = `${place} ${lat} ${lng}`;
+		if (!indexOf.has(key)) indexOf.set(key, places.push([place, lat, lng, ...(hidden ? [1] : [])]) - 1);
+		if (!birds.has(name)) birds.set(name, { name, seen, reports: [] });
+		birds.get(name).reports.push([
+			miles,
+			indexOf.get(key),
+			obs.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
 			// Ordinary reports are valid without a person reviewing them. Only a report
 			// that eBird flagged as unusual, and nobody has accepted yet, is not valid.
-			confirmed: o.obsValid === true,
-			url: o.subId ? `https://ebird.org/checklist/${encodeURIComponent(o.subId)}` : "",
-			obsDt: o.obsDt,
-		}))
-		.sort((a, b) => b.obsDt.localeCompare(a.obsDt) || a.name.localeCompare(b.name))
-		.map(({ obsDt, ...bird }) => bird);
+			obs.obsValid === true ? 1 : 0,
+			streak ?? 1,
+			obs.subId || "",
+		]);
+	}
+	return { places, birds: [...birds.values()] };
+}
+
+// "2026-01-01 09:10" -> "2025-12-31"
+export function dayBefore(obsDt) {
+	const day = new Date(`${obsDt.slice(0, 10)}T00:00:00Z`);
+	day.setUTCDate(day.getUTCDate() - 1);
+	return day.toISOString().slice(0, 10);
+}
+
+// Adds to each report its streak: on how many days in a row, up to and including this
+// one, the bird was reported at that same place. 1 means that day only.
+// reportsOn(locId, "YYYY-MM-DD") returns that place's observations for that day.
+export async function addStreaks(reports, reportsOn, maxDays) {
+	const asked = new Map(); // several birds often share a place and a day
+	const out = [];
+	for (const report of reports) {
+		const { locId, speciesCode, obsDt } = report.obs;
+		let streak = 1;
+		let day = dayBefore(obsDt);
+		while (locId && streak < maxDays) {
+			const key = `${locId} ${day}`;
+			if (!asked.has(key)) asked.set(key, await reportsOn(locId, day));
+			if (!asked.get(key).some((o) => o.speciesCode === speciesCode)) break;
+			streak++;
+			day = dayBefore(day);
+		}
+		out.push({ ...report, streak });
+	}
+	return out;
 }

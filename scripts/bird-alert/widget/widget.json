@@ -1,32 +1,39 @@
-{"harness": "1.1", 
-  "name": "Unseen Birds",
-  "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude.",
-  "look": {
-    "level": 3,
-    "style": "Marsh at dawn",
-    "idea": "Which unseen birds were reported nearby",
-    "hero": "A yellow bird beside the count",
-    "verdict": "4 birds / Nothing new",
-    "archetype": "number",
-    "palette": "marsh green, white ink, sun yellow",
-    "type": "rounded"
+{
+ "skill": "f578aba9.a1141951",
+ "harness": "1.1",
+ "name": "Unseen Birds",
+ "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude. Show roads, water and town names on the map. Use a small font for the bird listings to fit more. Show a map on the left third with color dots where the hotspots are, and label the text results with a dot of that color too. At the top: a button that cycles the search radius from 10, 20, 50 miles around Princeton NJ, with no animation; a house button that shows private places, off by default; a slider between binoculars (birds I have not seen) and camera (birds I have no picture of, seen or not). Show the total count highlighted at the bottom left of the map. Color the dots by distance to Princeton NJ, red the closest. Use a natural color palette. Show if a bird has shown up at a location two or more days in a row. In the text also say how many days ago the sighting was.",
+ "look": {
+  "level": 3,
+  "style": "Field map",
+  "idea": "Where and when unseen birds were reported",
+  "hero": "A map with a dot for each hotspot",
+  "archetype": "picture",
+  "palette": "parchment, moss, river blue, rust",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "asked",
+   "words": "a daily alert",
+   "cron": "CRON_TZ=America/New_York 43 6 * * *",
+   "when": "every morning at about 7, New Jersey time",
+   "reads": [],
+   "most": {
+    "birds": 120
+   }
   },
-  "hosts": [],
-  "location": false,
-  "settings": [],
-  "connector": null,
-  "feed": true,
-  "updates": [
-    {
-      "kind": "routine",
-      "origin": "asked",
-      "words": "a daily alert",
-      "cron": "CRON_TZ=America/New_York 43 6 * * *",
-      "when": "every morning at about 7, New Jersey time",
-      "reads": [],
-      "most": {
-        "birds": 40
-      }
-    }
-  ]
+  {
+   "kind": "clock",
+   "origin": "asked",
+   "words": "how many days ago the sighting was",
+   "every": 1440
+  }
+ ]
 }

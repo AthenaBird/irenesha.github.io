@@ -1,7 +1,10 @@
 {
-	"area": "Mercer County",
-	"regions": ["US-NJ-021"],
+	"area": "Princeton",
+	"region": "US-NJ",
+	"center": { "lat": 40.349, "lng": -74.659 },
+	"radii": [10, 20, 50],
 	"daysBack": 2,
 	"includeUnconfirmed": true,
-	"maxBirds": 40
+	"maxBirds": 40,
+	"maxStreak": 7
 }
