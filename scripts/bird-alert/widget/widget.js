@@ -67,10 +67,10 @@ widget = {
     // A question mark after the name: eBird's reviewers have not confirmed the report yet.
     const mark = (b, z) => b.confirmed ? null : t("?", z, "bold", { color: SUN, label: "Unconfirmed" });
     const row = (b, h, z) => link(b, VStack({ align: "leading", spacing: z > 13 ? 6 : 4, height: h, ...LEFT },
-      HStack({ spacing: 6, maxWidth: "infinity" }, t(b.name, z, "semibold", { layoutPriority: 1 }), mark(b, z), Spacer({ minLength: 0 }), second(dayOfBird(b, ctx), z, { fixedSize: true })), second(b.place || "New Jersey", z, { ...LEFT })));
+      HStack({ spacing: 6, maxWidth: "infinity" }, t(b.name, z, "semibold", { layoutPriority: 1 }), mark(b, z), Spacer({ minLength: 0 }), second(dayOfBird(b, ctx), z, { fixedSize: true })), second(b.place || "New Jersey", z, { minScale: 0.8, ...LEFT })));
     if (small) return VStack({ ...base, padding: { horizontal: 4, bottom: 4 } }, List({ id: "birds", spacing: 0 },
       Header({ height: 32 }, t(total(ctx), 15, "semibold", { minScale: 0.8, ...LEFT })),
-      list.map(b => VStack({ align: "leading", spacing: 2, height: H - 68, ...LEFT, frameAlign: "topLeading" }, link(b, t(b.name, 15, "semibold", { lineLimit: 2, minScale: 0.8, ...LEFT, height: 38, frameAlign: "topLeading" })),
+      list.map(b => VStack({ align: "leading", spacing: 4, height: H - 68, ...LEFT, frameAlign: "topLeading" }, link(b, t(b.name, 15, "semibold", { lineLimit: 2, minScale: 0.8, ...LEFT, minHeight: 32, frameAlign: "topLeading" })),
         second(b.place || "New Jersey", 13, { lineLimit: 2, minScale: 0.75, ...LEFT }), Spacer({ minLength: 0 }),
         old ? second("Old list", 13, { ...LEFT }) : second(dayOfBird(b, ctx) + (b.confirmed ? ", eBird" : ", unconfirmed"), 13, { ...LEFT })))));
     if (!tall && !wide) return HStack({ ...root, spacing: 16, align: "bottom", padding: { horizontal: 4, bottom: 4 } }, VStack({ align: "leading", spacing: 4, width: 56 }, bird(48), second("eBird", 13)), List({ id: "birds", spacing: 0 },
