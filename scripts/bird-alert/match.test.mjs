@@ -74,6 +74,13 @@ test("keeps the latest public report beside a later private one", () => {
 	assert.deepEqual(only.totals, { public: { unseen: [0], noPhoto: [0] }, all: { unseen: [1], noPhoto: [1] } });
 });
 
+test("keeps the closest birds when a list is cut", () => {
+	const cut = find([10], 1).reports.filter((r) => !r.seen);
+	const closest = Math.min(...reports.filter((r) => !r.seen).map((r) => r.miles));
+	assert.equal(cut.filter((r) => r.miles === closest).length, 1);
+	assert.ok(cut.length < 5);
+});
+
 test("counts seen birds in the list without a photo, not in the unseen one", () => {
 	assert.deepEqual(find([10]).totals.public, { unseen: [4], noPhoto: [5] });
 });

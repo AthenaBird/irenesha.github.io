@@ -55,15 +55,15 @@ const OLD = 13 * 3600000, // two refreshes missed
 const NJ = "America/New_York", MOST = 40, KEEP = 160, RADII = [10, 20, 50];
 const text = v => (typeof v === "string" ? v.trim() : ""), degree = v => (typeof v === "number" && isFinite(v) ? v : null);
 const radiusOf = ctx => RADII.includes(ctx.state.radius) ? ctx.state.radius : RADII[0];
-// Of each bird in the chosen list, the latest report inside the circle, newest first.
+// Of each bird in the chosen list, the latest report inside the circle, closest to Princeton first.
 const inside = ctx => { const out = []; for (const b of ctx.state.birds) { if (b.seen && !ctx.state.photo) continue;
     const near = b.reports.find(([miles, at]) => miles !== null && miles <= radiusOf(ctx) && (ctx.state.home || !ctx.state.places[at]?.[3])); if (!near) continue;
     const [miles, at, seenAt, confirmed, days, list] = near, [place, lat, lng] = ctx.state.places[at] || ["", null, null];
     out.push({ name: b.name, place, lat, lng, miles, seenAt, confirmed: confirmed === 1, days, url: /^S[0-9]+$/.test(list) ? "https://ebird.org/checklist/" + list : "" }); }
-  return out.sort((a, b) => (a.seenAt < b.seenAt ? 1 : a.seenAt > b.seenAt ? -1 : 0)).slice(0, MOST); };
+  return out.sort((a, b) => a.miles - b.miles || (a.seenAt < b.seenAt ? 1 : a.seenAt > b.seenAt ? -1 : 0)).slice(0, MOST); };
 const birdsOf = ctx => { const all = inside(ctx), list = settingsOf(ctx).option === "Confirmed only" ? all.filter(b => b.confirmed) : all, far = list.map(b => b.miles), near = Math.min(...far), most = Math.max(...far);
   return list.map(b => ({ ...b, color: colorAt(most > near ? (b.miles - near) / (most - near) : 0) })); };
-// More birds can be found than the list holds: the count is of all, the list has the newest.
+// More birds can be found than the list holds: the count is of all, the list has the closest.
 const total = ctx => { const n = birdsOf(ctx).length, all = ctx.state.totals[ctx.state.home ? "all" : "public"]?.[ctx.state.photo ? "noPhoto" : "unseen"]?.[RADII.indexOf(radiusOf(ctx))]; return String(n === MOST && all > n && settingsOf(ctx).option !== "Confirmed only" ? all : n); };
 const totalWords = ctx => total(ctx) + (total(ctx) === "1" ? " bird" : " birds") + (ctx.state.photo ? " to photograph" : " to see");
 const isOld = ctx => ctx.state.at > 0 && ctx.now - ctx.state.at >= OLD;

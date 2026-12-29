@@ -89,7 +89,7 @@ export function milesBetween(a, b) {
 
 // What the widget needs to show any circle, with or without private places: for each
 // species, its latest report in each case. So a species can have more than one report,
-// such as an older one close by. `limit` is the most birds in each list, newest first.
+// such as an older one close by. `limit` is the most birds in each list, closest first.
 // The two lists are birds not seen yet, and all birds without a photo, seen or not.
 export function reportsByRadius({ center, radii, limit, observations, ...log }) {
 	// Rounded up, so a report never slips inside a smaller circle.
@@ -101,7 +101,7 @@ export function reportsByRadius({ center, radii, limit, observations, ...log }) 
 		for (const radius of radii) {
 			const near = observations.filter((o) => isShown(o) && milesOf.get(o) <= radius);
 			const noPhoto = [...findWithoutPhoto({ ...log, observations: near })]
-				.sort(([a, x], [b, y]) => y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
+				.sort(([a, x], [b, y]) => milesOf.get(x.obs) - milesOf.get(y.obs) || y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
 			const lists = { unseen: noPhoto.filter(([, f]) => !f.seen), noPhoto };
 			for (const [list, birds] of Object.entries(lists)) {
 				totals[places][list].push(birds.length);

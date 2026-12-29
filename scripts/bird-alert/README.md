@@ -17,7 +17,7 @@ At the top of the widget:
   `seen_species` means seen without a photo.
 
 The color of a dot is the distance from Princeton, from red for the
-closest bird in the list to violet for the farthest. If the bird log or eBird can't be read, the script
+closest bird in the list to violet for the farthest. The list has the same order. If the bird log or eBird can't be read, the script
 stops with an error and the widget keeps its last list.
 
 ## Why a scheduled Claude task
@@ -59,7 +59,7 @@ These are guesses. Change them freely.
 | `area` | Princeton | The name shown on the widget when there is no bird. |
 | `daysBack` | 2 | How recent a report must be. |
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
-| `maxBirds` | 40 | The most birds in each list at each distance, newest first. The count on the widget is of all. |
+| `maxBirds` | 40 | The most birds in each list at each distance, closest first. The count on the widget is of all. |
 | `repeatDays` | 3 | How many days to count repeat reports in. |
 
 The widget's map is drawn for about 50 miles around Princeton. If you move `center`
@@ -70,8 +70,9 @@ A bird reported at the same place on more than one of the 3 days up to its lates
 gets a 🔁 with the number of days, such as "🔁 2". eBird's lists have each bird once for a
 place and a day, so this counts days, not checklists.
 
-eBird refuses quick bursts of requests, so the script asks slowly, one species at a time.
-A run takes about a minute.
+eBird allows 500 requests an hour, so the script asks slowly, one species at a time, and
+stops counting repeats at 400. A run takes about a minute. Several runs in one hour can
+reach the limit.
 
 Escaped and domestic birds are left out, and so are reports not identified to one species.
 
