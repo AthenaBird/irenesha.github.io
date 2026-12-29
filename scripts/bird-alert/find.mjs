@@ -5,7 +5,7 @@
 //   node find.mjs [--out data.json]   live data, needs an eBird key
 import { readFile, writeFile } from "node:fs/promises";
 import { NJ_STATE_LIST } from "../../hobbies/bird-watching/nj-state-list.js";
-import { addStreaks, findWithoutPhoto, pack, reportsByRadius } from "./match.mjs";
+import { addRepeats, findWithoutPhoto, pack, reportsByRadius } from "./match.mjs";
 
 const here = (path) => new URL(path, import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(here(path), "utf8"));
@@ -72,7 +72,7 @@ async function loadObservations(config, log) {
 	return observations;
 }
 
-// One place on one day. A streak is an extra, so a failure here must not stop the alert.
+// One place on one day. Counting repeats is an extra, so a failure here must not stop the alert.
 async function loadPlaceDay(locId, day) {
 	try {
 		return await ebird(`${encodeURIComponent(locId)}/historic/${day.replaceAll("-", "/")}`, {
@@ -112,7 +112,7 @@ let limit = config.maxBirds;
 let found;
 do found = reportsByRadius({ ...log, observations, center, radii, limit });
 while (Buffer.byteLength(write(found)) > MOST_BYTES && --limit > 0);
-found.reports = await addStreaks(found.reports, placeDay, config.maxStreak);
+found.reports = await addRepeats(found.reports, placeDay, config.repeatDays);
 const { totals } = found;
 const json = write(found);
 if (outAt !== -1) {

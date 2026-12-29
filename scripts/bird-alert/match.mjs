@@ -114,12 +114,12 @@ export function reportsByRadius({ center, radii, limit, observations, ...log }) 
 
 // Packs the reports small, because the widget takes 16 KB at most:
 // places: [name, lat, lng], with a 1 after a private one, and birds: { name, seen, reports: [[miles, index of the place,
-// time, confirmed, days in a row, checklist]] } with the newest report first.
+// time, confirmed, days with a report, checklist]] } with the newest report first.
 export function pack(reports) {
 	const places = [];
 	const indexOf = new Map();
 	const birds = new Map();
-	for (const { name, seen, obs, miles, streak } of [...reports].sort((a, b) => b.obs.obsDt.localeCompare(a.obs.obsDt) || a.name.localeCompare(b.name))) {
+	for (const { name, seen, obs, miles, days } of [...reports].sort((a, b) => b.obs.obsDt.localeCompare(a.obs.obsDt) || a.name.localeCompare(b.name))) {
 		const { place, lat, lng, hidden } = whereOf(obs);
 		const key = `${place} ${lat} ${lng}`;
 		if (!indexOf.has(key)) indexOf.set(key, places.push([place, lat, lng, ...(hidden ? [1] : [])]) - 1);
@@ -131,7 +131,7 @@ export function pack(reports) {
 			// Ordinary reports are valid without a person reviewing them. Only a report
 			// that eBird flagged as unusual, and nobody has accepted yet, is not valid.
 			obs.obsValid === true ? 1 : 0,
-			streak ?? 1,
+			days ?? 1,
 			obs.subId || "",
 		]);
 	}
@@ -145,24 +145,24 @@ export function dayBefore(obsDt) {
 	return day.toISOString().slice(0, 10);
 }
 
-// Adds to each report its streak: on how many days in a row, up to and including this
-// one, the bird was reported at that same place. 1 means that day only.
+// Adds to each report `days`: on how many of the `window` days up to and including its
+// own day the bird was reported at that same place. eBird's list for a place and a day
+// has each bird once, so this counts days, not checklists.
 // reportsOn(locId, "YYYY-MM-DD") returns that place's observations for that day.
-export async function addStreaks(reports, reportsOn, maxDays) {
+export async function addRepeats(reports, reportsOn, window) {
 	const asked = new Map(); // several birds often share a place and a day
 	const out = [];
 	for (const report of reports) {
 		const { locId, speciesCode, obsDt } = report.obs;
-		let streak = 1;
-		let day = dayBefore(obsDt);
-		while (locId && streak < maxDays) {
+		let days = 1;
+		let day = obsDt;
+		for (let back = 1; locId && back < window; back++) {
+			day = dayBefore(day);
 			const key = `${locId} ${day}`;
 			if (!asked.has(key)) asked.set(key, await reportsOn(locId, day));
-			if (!asked.get(key).some((o) => o.speciesCode === speciesCode)) break;
-			streak++;
-			day = dayBefore(day);
+			if (asked.get(key).some((o) => o.speciesCode === speciesCode)) days++;
 		}
-		out.push({ ...report, streak });
+		out.push({ ...report, days });
 	}
 	return out;
 }

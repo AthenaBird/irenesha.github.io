@@ -28,5 +28,11 @@
 		"comName": "Blue Jay",
 		"locId": "L4",
 		"obsDt": "2026-12-27 10:00"
+	},
+	{
+		"speciesCode": "yellrumpwarb",
+		"comName": "Yellow-rumped Warbler (Myrtle)",
+		"locId": "L4",
+		"obsDt": "2026-12-26 10:00"
 	}
 ]

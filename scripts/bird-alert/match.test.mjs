@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { NJ_STATE_LIST } from "../../hobbies/bird-watching/nj-state-list.js";
-import { addStreaks, dayBefore, findWithoutPhoto, milesBetween, pack, reportsByRadius, shortPlace } from "./match.mjs";
+import { addRepeats, dayBefore, findWithoutPhoto, milesBetween, pack, reportsByRadius, shortPlace } from "./match.mjs";
 
 const read = async (name) => JSON.parse(await readFile(new URL(`sample/${name}`, import.meta.url), "utf8"));
 const log = { stateList: NJ_STATE_LIST, ...(await read("bird-log.json")) };
@@ -88,7 +88,7 @@ test("shortens place names", () => {
 	assert.equal(shortPlace(undefined, 20), "");
 });
 
-test("counts days in a row at the same place only", async () => {
+test("counts the days with a report at the same place", async () => {
 	const history = await read("history.json");
 	let requests = 0;
 	const reportsOn = async (locId, day) => {
@@ -96,16 +96,17 @@ test("counts days in a row at the same place only", async () => {
 		return history.filter((o) => o.locId === locId && o.obsDt.startsWith(day));
 	};
 	const unseen = reports.filter((r) => !r.seen);
-	const streaks = async (max) => Object.fromEntries((await addStreaks(unseen, reportsOn, max)).map((r) => [r.name, r.streak]));
-	assert.deepEqual(await streaks(7), {
+	const days = async (window) => Object.fromEntries((await addRepeats(unseen, reportsOn, window)).map((r) => [r.name, r.days]));
+	assert.deepEqual(await days(3), {
 		"Painted Bunting": 1,
 		"Blue Jay": 1, // the day before it was at another place
-		"Yellow-rumped Warbler": 1,
-		"Snow Goose": 3, // a gap ends the count
+		"Yellow-rumped Warbler": 2,
+		"Snow Goose": 3,
 		"Black-bellied Whistling-Duck": 2,
 	});
-	assert.equal(requests, 6); // a shared place and day is asked for once
-	assert.equal((await streaks(2))["Snow Goose"], 2);
+	assert.equal(requests, 9); // a shared place and day is asked for once
+	assert.equal((await days(2))["Snow Goose"], 2);
+	assert.equal((await days(5))["Snow Goose"], 4); // a day without a report in between
 });
 
 test("steps back over a new year", () => {

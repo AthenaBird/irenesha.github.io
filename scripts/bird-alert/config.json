@@ -6,5 +6,5 @@
 	"daysBack": 2,
 	"includeUnconfirmed": true,
 	"maxBirds": 40,
-	"maxStreak": 7
+	"repeatDays": 3
 }

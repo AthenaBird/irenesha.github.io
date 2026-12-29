@@ -1,8 +1,8 @@
 {
- "skill": "f578aba9.a84c96a4",
+ "skill": "f578aba9.707df4ed",
  "harness": "1.1",
  "name": "Unseen Birds",
- "prompt": "An alert every 6 hours in NJ that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude. Show roads, water and town names on the map. Use a small font for the bird listings to fit more. Show a map on the left third with color dots where the hotspots are, and label the text results with a dot of that color too. At the top: a button that cycles the search radius from 10, 20, 50 miles around Princeton NJ, with no animation; a house button that shows private places, off by default; a slider between binoculars (birds I have not seen) and camera (birds I have no picture of, seen or not). Show the total count highlighted at the bottom left of the map. Color the dots by distance to Princeton NJ, red the closest. Use a natural color palette. Show if a bird has shown up at a location two or more days in a row. In the text also say how many days ago the sighting was.",
+ "prompt": "An alert every 6 hours in NJ that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude. Show roads, water and town names on the map. Use a small font for the bird listings to fit more. Show a map on the left third with color dots where the hotspots are, and label the text results with a dot of that color too. At the top: a button that cycles the search radius from 10, 20, 50 miles around Princeton NJ, with no animation; a house button that shows private places, off by default; a slider between binoculars (birds I have not seen) and camera (birds I have no picture of, seen or not). Show the total count in light green, and eBird, on a strip of colored background under the map. Color the dots by distance to Princeton NJ, red the closest. Use a natural color palette. Show a loop emoji followed by the number of occurrences at the location within 3 days. In the text also say how many days ago the sighting was.",
  "look": {
   "level": 3,
   "style": "Field map",

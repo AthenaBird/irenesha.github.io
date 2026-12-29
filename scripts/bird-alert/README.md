@@ -60,15 +60,15 @@ These are guesses. Change them freely.
 | `daysBack` | 2 | How recent a report must be. |
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
 | `maxBirds` | 40 | The most birds in each list at each distance, newest first. The count on the widget is of all. |
-| `maxStreak` | 7 | How many days in a row to count at most. |
+| `repeatDays` | 3 | How many days to count repeat reports in. |
 
 The widget's map is drawn for about 50 miles around Princeton. If you move `center`
 far, ask Claude to redraw it. Roads, water and the county line come from the US Census Bureau
 (TIGERweb, public domain), and the coast from its data in the `us-atlas` package. Private places are never put on the map.
 
-A bird reported on two or more days in a row at the same place says so,
-such as "3 in a row". The count ends with its latest report. A day without a report ends
-it too, even if the bird was there and nobody reported it.
+A bird reported at the same place on more than one of the 3 days up to its latest report
+gets a 🔁 with the number of days, such as "🔁 2". eBird's lists have each bird once for a
+place and a day, so this counts days, not checklists.
 
 eBird refuses quick bursts of requests, so the script asks slowly, one species at a time.
 A run takes about a minute.
