@@ -25,19 +25,33 @@ function isCountable(obs) {
 	return obs.exoticCategory !== "X" && !/\(.*domestic.*\)/i.test(obs.comName || "");
 }
 
-// A place name short enough for one line of the widget, cut between words.
-// "Lake Park--North Trail, Mercer, New Jersey, US (40.2, -74.6)" loses its
-// county, state and coordinates; the checklist link still shows them.
-const PLACE_LENGTH = 36;
-export function shortPlace(name) {
-	const place = (name || "")
+// A place name short enough for one line beside the map. It loses its county, state and
+// coordinates first, then its details, then whole words. The checklist link
+// still shows the full name.
+// "Lake Park--North Trail (east), Mercer, New Jersey, US (40.2, -74.6)"
+const PLACE_LENGTH = 22;
+export function shortPlace(name, length = PLACE_LENGTH) {
+	let place = (name || "")
 		.replace(/\(?-?\d+\.\d+, ?-?\d+\.\d+\)?/g, "")
 		.replace(/(, [^,]+)?, (New Jersey|NJ)(,? (US|United States))?\b.*$/i, "")
 		.replace(/\s*--\s*/g, ", ")
 		.trim();
-	if (place.length <= PLACE_LENGTH) return place;
-	const cut = place.slice(0, PLACE_LENGTH + 1);
-	return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : PLACE_LENGTH).replace(/[\s,(&-]+$/, "");
+	if (place.length > length) place = place.replace(/\s*\([^)]*\)/g, "");
+	while (place.length > length && place.includes(", ")) place = place.slice(0, place.lastIndexOf(", "));
+	if (place.length <= length) return place;
+	const cut = place.slice(0, length + 1);
+	return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : length).replace(/[\s,(&-]+$/, "");
+}
+
+// A private place gets no name and no position, so it never shows on the map.
+function whereOf(obs) {
+	if (obs.locationPrivate) return { place: "Private place", lat: null, lng: null };
+	const mapped = Number.isFinite(obs.lat) && Number.isFinite(obs.lng);
+	return {
+		place: shortPlace(obs.locName),
+		lat: mapped ? Number(obs.lat.toFixed(4)) : null,
+		lng: mapped ? Number(obs.lng.toFixed(4)) : null,
+	};
 }
 
 // The unseen NJ species among eBird observations: one entry per species, at
@@ -60,7 +74,7 @@ export function findUnseen({ stateList, lifeList, seenRows, observations }) {
 	return [...found]
 		.map(([name, o]) => ({
 			name,
-			place: o.locationPrivate ? "Private place" : shortPlace(o.locName),
+			...whereOf(o),
 			seenAt: o.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
 			count: o.howMany ?? 0, // 0: present, not counted
 			// Ordinary reports are valid without a person reviewing them. Only a report

@@ -1,32 +1,39 @@
-{"harness": "1.1", 
-  "name": "Unseen Birds",
-  "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude.",
-  "look": {
-    "level": 3,
-    "style": "Marsh at dawn",
-    "idea": "Which unseen birds were reported nearby",
-    "hero": "A yellow bird beside the count",
-    "verdict": "4 birds / Nothing new",
-    "archetype": "number",
-    "palette": "marsh green, white ink, sun yellow",
-    "type": "rounded"
+{
+ "skill": "f578aba9.0ad2dc89",
+ "harness": "1.1",
+ "name": "Unseen Birds",
+ "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude. Show a map on the left third with color dots where the hotspots are, and label the text results with a dot of that color too. Use a natural color palette. In the text also say how many days ago the sighting was.",
+ "look": {
+  "level": 3,
+  "style": "Field map",
+  "idea": "Where and when unseen birds were reported",
+  "hero": "A map with a dot for each hotspot",
+  "archetype": "picture",
+  "palette": "parchment, moss, river blue, rust",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "feed": true,
+ "updates": [
+  {
+   "kind": "routine",
+   "origin": "asked",
+   "words": "a daily alert",
+   "cron": "CRON_TZ=America/New_York 43 6 * * *",
+   "when": "every morning at about 7, New Jersey time",
+   "reads": [],
+   "most": {
+    "birds": 40
+   }
   },
-  "hosts": [],
-  "location": false,
-  "settings": [],
-  "connector": null,
-  "feed": true,
-  "updates": [
-    {
-      "kind": "routine",
-      "origin": "asked",
-      "words": "a daily alert",
-      "cron": "CRON_TZ=America/New_York 43 6 * * *",
-      "when": "every morning at about 7, New Jersey time",
-      "reads": [],
-      "most": {
-        "birds": 40
-      }
-    }
-  ]
+  {
+   "kind": "clock",
+   "origin": "asked",
+   "words": "how many days ago the sighting was",
+   "every": 1440
+  }
+ ]
 }

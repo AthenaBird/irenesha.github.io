@@ -51,6 +51,10 @@ These are guesses. Change them freely.
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
 | `maxBirds` | 40 | The most birds sent to the widget. |
 
+The widget's map is drawn for Mercer County. If you change `regions`, ask Claude to
+redraw it. County lines and the river come from the US Census Bureau, through the
+`us-atlas` package. Private places are never put on the map.
+
 Escaped and domestic birds are left out, and so are reports not identified to one species.
 
 ## eBird's terms

@@ -31,9 +31,18 @@ test("flags unconfirmed reports and hides private places", () => {
 	assert.equal(birds[1].confirmed, true);
 });
 
-test("shortens place names between words", () => {
-	assert.equal(shortPlace("Sample Lake Park--North Trail, Mercer, New Jersey, US (40.28, -74.65)"), "Sample Lake Park, North Trail");
-	assert.equal(shortPlace("Sample River Wildlife Management Area--Parking Lot"), "Sample River Wildlife Management");
-	assert.equal(shortPlace("Sample Lake"), "Sample Lake");
-	assert.equal(shortPlace(undefined), "");
+test("gives public places a position and private ones none", () => {
+	const at = (name) => birds.find((b) => b.name === name);
+	assert.deepEqual([at("Snow Goose").lat, at("Snow Goose").lng], [40.27, -74.64]);
+	assert.deepEqual([at("Painted Bunting").lat, at("Painted Bunting").lng], [null, null]);
+});
+
+test("shortens place names", () => {
+	const full = "Sample Lake Park--North Trail, Mercer, New Jersey, US (40.28, -74.65)";
+	assert.equal(shortPlace(full, 30), "Sample Lake Park, North Trail");
+	assert.equal(shortPlace(full, 20), "Sample Lake Park");
+	assert.equal(shortPlace("Sample Farm (Sample County Park NW)", 30), "Sample Farm");
+	assert.equal(shortPlace("Sample River Wildlife Management Area--Parking Lot", 30), "Sample River Wildlife");
+	assert.equal(shortPlace("Sample Lake", 20), "Sample Lake");
+	assert.equal(shortPlace(undefined, 20), "");
 });
