@@ -81,6 +81,18 @@ test("keeps the closest birds when a list is cut", () => {
 	assert.ok(cut.length < 5);
 });
 
+test("a cut list still brings the latest report of its birds", () => {
+	const jay = observations.find((o) => o.comName === "Blue Jay");
+	const goose = observations.find((o) => o.comName === "Snow Goose" && o.locName === "Sample Lake");
+	const farJay = { ...jay, lat: 40.6, lng: -74.5, locId: "L96", locName: "Far Woods", obsDt: "2026-12-28 17:00" };
+	const farGoose = { ...goose, lat: 40.5, lng: -74.5, locId: "L95", locName: "Far Lake", obsDt: "2026-12-28 17:00" };
+	// At 50 miles only the goose fits. The jay is there for the 10 miles, so its later, farther report must come too.
+	const { reports } = find([10, 50], 1, [{ ...jay, lat: 40.28, lng: -74.7 }, farJay, farGoose]);
+	const times = Object.fromEntries(pack(reports).birds.map((b) => [b.name, b.reports.map(([, , time]) => time)]));
+	assert.deepEqual(times["Blue Jay"], ["2026-12-28 17:00", "2026-12-28 10:05"]);
+	assert.deepEqual(times["Snow Goose"], ["2026-12-28 17:00"]);
+});
+
 test("counts seen birds in the list without a photo, not in the unseen one", () => {
 	assert.deepEqual(find([10]).totals.public, { unseen: [4], noPhoto: [5] });
 });

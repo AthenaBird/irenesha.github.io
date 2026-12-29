@@ -91,25 +91,32 @@ export function milesBetween(a, b) {
 // species, its latest report in each case. So a species can have more than one report,
 // such as an older one close by. `limit` is the most birds in each list, closest first.
 // The two lists are birds not seen yet, and all birds without a photo, seen or not.
+// A species that is in any list brings its latest report in every case, also where a list
+// was cut. Without them the widget would take an older, closer report for the latest.
 export function reportsByRadius({ center, radii, limit, observations, ...log }) {
 	// Rounded up, so a report never slips inside a smaller circle.
 	const milesOf = new Map(observations.map((o) => [o, Math.ceil(milesBetween(center, o))]));
 	const totals = {};
-	const reports = new Map();
+	const latest = new Map(); // name -> its reports, one or more
+	const listed = new Set();
 	for (const [places, isShown] of [["public", (o) => !o.locationPrivate], ["all", () => true]]) {
 		totals[places] = { unseen: [], noPhoto: [] };
 		for (const radius of radii) {
 			const near = observations.filter((o) => isShown(o) && milesOf.get(o) <= radius);
 			const noPhoto = [...findWithoutPhoto({ ...log, observations: near })]
 				.sort(([a, x], [b, y]) => milesOf.get(x.obs) - milesOf.get(y.obs) || y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
+			for (const [name, { obs, seen }] of noPhoto) {
+				if (!latest.has(name)) latest.set(name, new Map());
+				latest.get(name).set(obs, { name, seen, obs, miles: milesOf.get(obs) });
+			}
 			const lists = { unseen: noPhoto.filter(([, f]) => !f.seen), noPhoto };
 			for (const [list, birds] of Object.entries(lists)) {
 				totals[places][list].push(birds.length);
-				for (const [name, { obs, seen }] of birds.slice(0, limit)) reports.set(obs, { name, seen, obs, miles: milesOf.get(obs) });
+				for (const [name] of birds.slice(0, limit)) listed.add(name);
 			}
 		}
 	}
-	return { totals, reports: [...reports.values()] };
+	return { totals, reports: [...listed].flatMap((name) => [...latest.get(name).values()]) };
 }
 
 // Packs the reports small, because the widget takes 16 KB at most:
