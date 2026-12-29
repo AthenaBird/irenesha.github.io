@@ -1,6 +1,6 @@
 # Unseen bird alert
 
-Once a day, this finds New Jersey birds that were recently reported on eBird
+Every 6 hours, this finds New Jersey birds that were recently reported on eBird
 and that Irene has not seen yet, or has seen but not photographed. A widget in the Claude app for iPhone shows them.
 
 1. A scheduled Claude task runs `find.mjs`.
@@ -44,7 +44,7 @@ node --test scripts/bird-alert/match.test.mjs
    key in this repository or in a chat.
 3. In the same settings, allow `api.ebird.org` and `nojlkerunjeddcffuvbs.supabase.co`.
 4. Merge this folder to `main`, because the task runs the copy there.
-5. Ask Claude to publish the widget and create the daily task (`widget/`), then add
+5. Ask Claude to publish the widget and create the scheduled task (`widget/`), then add
    the widget from the Claude app. It needs iOS 26.4 or later.
 
 ## Choices in `config.json`

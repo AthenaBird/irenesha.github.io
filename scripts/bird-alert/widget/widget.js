@@ -49,7 +49,8 @@ const between = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slic
 const colorAt = share => { const x = Math.min(Math.max(share, 0), 1) * (SCALE.length - 1), i = Math.min(Math.floor(x), SCALE.length - 2), [a, b] = [SCALE[i], SCALE[i + 1]]; return P(between(a.light, b.light, x - i), between(a.dark, b.dark, x - i)); };
 const COUNT = P("#F4CE5A", "#F4CE5A"), COUNT_INK = P("#2C3527", "#2C3527");
 const { t, second, root } = system({ ground: GROUND, well: LAND, ink: INK, gray: SOFT, accent: P("#2F6B3C", "#9AD69B") }), PINE = P("#2F6B3C", "#9AD69B");
-const OLD = 2 * DAY + 3600000, LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
+const OLD = 13 * 3600000, // two refreshes missed
+  LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
 const NJ = "America/New_York", MOST = 40, KEEP = 160, RADII = [10, 20, 50];
 const text = v => (typeof v === "string" ? v.trim() : ""), degree = v => (typeof v === "number" && isFinite(v) ? v : null);
 const radiusOf = ctx => RADII.includes(ctx.state.radius) ? ctx.state.radius : RADII[0];
