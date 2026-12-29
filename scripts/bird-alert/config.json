@@ -1,6 +1,8 @@
 {
 	"area": "Mercer County",
-	"regions": ["US-NJ-021"],
+	"region": "US-NJ",
+	"center": { "lat": 40.28, "lng": -74.7 },
+	"radii": [10, 20, 50],
 	"daysBack": 2,
 	"includeUnconfirmed": true,
 	"maxBirds": 40,

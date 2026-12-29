@@ -33,27 +33,40 @@ const ROADS = [[-259,-47,-254,-43,-248,-5,-212,63,-217,83,-225,90,-225,101,-238,
 // Towns, most useful first, and road numbers with the places where the number can stand.
 const TOWNS = [["Trenton",-37,-92],["Princeton",35,54],["Hopewell",-53,99],["Pennington",-77,31],["Hightstown",150,-33],["Lawrenceville",-25,-3],["Bordentown",-10,-171],["New Brunswick",211,207],["Hillsborough",62,220],["Flemington",-135,236],["Somerville",76,305],["Lambertville",-206,73],["Newtown",-201,-79],["Levittown",-110,-161],["Burlington",-140,-255],["Mount Holly",-75,-341],["Philadelphia",-395,-387],["Easton",-433,435],["Hackettstown",-110,616],["Morristown",186,553]];
 const ROUTES = [["1",18,-2,62,45,103,89,144,133,-227,-188],["295",0,-16,0,-78,-60,-8,-117,-35,-19,-143],["95",82,-120,30,-164,129,-79,-15,-214,166,-22],["206",-36,-60,-19,6,-15,-119,30,54,-3,-181],["195",-19,-129,48,-107,110,-127,234,-156,297,-162],["130",65,-98,17,-140,113,-56,-22,-187,160,3],["31",-68,-23,-55,-82,-82,46,-140,137,-139,198],["202",-135,154,-245,62,-129,225,-306,29,-42,272],["287",160,267,63,330,218,284,274,261,45,392],["78",13,381,74,381,-50,390,-118,386,-187,368]];
+// For views wider than 60 km: the sea (us-atlas, from the same Bureau), main highways, larger towns and road numbers.
+const SEA = [[-732,-819,-765,-790,-771,-755,-701,-680,-695,-691,-732,-745,-729,-773,-693,-802,-710,-934,-652,-959,-622,-1012,-567,-1067,-543,-1064,-500,-1124,-469,-1119,-460,-1142,-407,-1177,-400,-1221,-372,-1245,-347,-1211,-298,-1208,-277,-1232,-222,-1236,-162,-1269,-168,-1334,-214,-1427,-232,-1512,-197,-1527,-138,-1513,-77,-1456,54,-1201,151,-1098,246,-1045,310,-967,341,-913,335,-885,359,-875,392,-829,514,-598,569,-197,612,-23,621,79,609,166,588,126,480,175,429,159,376,184,375,219,407,224,523,299,551,337,554,364,588,330,582,304,647,302,644,269,784,321,898,313,897,-2898,-741,-2897,-695,-2784,-638,-2711,-596,-2705,-578,-2724,-553,-2698,-458,-2528,-327,-2197,-296,-2056,-324,-1699,-337,-1664,-369,-1684,-417,-1658,-518,-1530,-525,-1458,-594,-1371,-601,-1253,-586,-1218,-595,-1162,-626,-1097,-689,-1038,-711,-982,-753,-933,-753,-895,-729,-868,-732,-819],[793,604,802,680,864,720,896,762,899,660,870,623,835,635,780,562,762,600,793,604],[-888,-2655,-900,-2650,-899,-2592,-862,-2586,-831,-2615,-888,-2655],[-900,-2676,-890,-2668,-839,-2690,-892,-2773,-900,-2676]];
+const FAR_ROADS = [[332,268,285,240,253,203,215,126,166,-22,214,126,254,204,287,242,366,283,397,333,365,283,287,242,253,204,214,126,166,-21,214,126,254,204,288,242,367,284,398,332,367,284,288,242,254,204,214,126,166,-22,215,126,254,204,287,242,366,283,398,332,365,283,287,242,253,204,214,126,166,-21,214,126,254,204,287,242,366,283,397,333,368,284,333,268],[338,211,369,158,385,147,338,205,369,160,421,131,443,98,508,45,528,-39,525,-53,507,44,418,130,384,146,419,131,444,96,507,44,525,-53,511,-84,505,-162,415,-348,413,-471,376,-623,324,-706,263,-747,324,-704,374,-623,413,-466,413,-352,506,-162,512,-85,528,-39,508,45,444,98,421,132,384,146,343,191,339,259],[328,276,313,308,329,342,313,307,328,276],[-152,-192,-216,-191,-295,-153,-343,-152,-554,-235,-598,-230,-554,-235,-526,-217,-404,-182,-360,-155,-304,-152,-343,-152,-554,-235,-607,-233,-554,-235,-343,-152,-295,-153,-215,-191,-162,-190,-111,-203,-162,-190,-216,-191,-304,-152,-215,-191,-147,-193],[38,-156,-27,-225,48,-145,150,-61,163,-31],[163,-32,150,-62,38,-156,150,-62,163,-32],[163,-32,151,-61,38,-156,151,-61,163,-32],[163,-32,150,-62,38,-156,150,-62,163,-32],[163,-32,150,-61,38,-155],[-37,-219,-56,-244,-112,-281,-131,-326,-236,-419,-142,-338,-111,-281,-55,-244,-37,-219],[-15,-194,-19,-127,2,-88,7,-24,-60,-8,-100,-15,-151,-60,-149,-111,-170,-152,-164,-180],[-164,-180,-170,-153,-149,-111,-151,-60,-94,-12,-4,-15,7,-24,2,-88,-19,-127,-16,-167],[-370,753,-379,776,-423,755,-484,776,-508,793,-524,839,-537,848,-593,861,-756,864,-538,847,-524,837,-509,793,-484,776,-423,755,-380,776,-330,698,-301,693,-264,706,-94,686,-75,694,-64,685,-76,696,-94,686,-172,701,-219,694,-266,707,-308,693,-341,704,-356,745,-370,753],[489,482,490,492,401,342],[401,342,456,433,402,342],[402,342,482,474,402,342],[402,342,456,433,401,342],[401,342,490,492,457,433,490,492,481,471],[-285,-605,-238,-656,-180,-683,-129,-745,51,-911,67,-948,220,-1042,67,-948,52,-912,-129,-745,-180,-683,-239,-656,-285,-606],[-415,-448,-383,-442,-371,-372,-241,-272,-371,-372,-383,-442,-431,-461,-453,-453,-473,-471,-453,-453,-428,-459,-453,-453,-473,-471,-454,-453,-432,-460,-384,-443,-371,-372,-241,-272,-371,-372,-383,-442,-415,-448],[-339,-495,-268,-474,-230,-428],[-231,-428,-285,-482,-338,-497,-341,-475,-335,-506,-343,-550,-386,-649,-357,-723,-387,-649,-380,-620,-355,-588,-337,-500],[-321,402,-357,414,-392,390,-406,414,-392,390,-373,409,-346,414,-321,402,-365,413,-187,368,-71,391,-20,384,-71,392,-187,369,-321,402,-294,402,-231,373,-184,369,-145,381,-184,368,-232,373,-294,402,-321,402],[-549,-279,-563,-303,-538,-375,-564,-406,-551,-476,-564,-406,-538,-378,-563,-303,-510,-226],[-494,-198,-595,76,-494,-199],[366,805,349,807,339,794,286,690,242,666,239,624,215,570,185,524,152,510,138,481,152,510,189,529,240,626,243,666,285,690,349,807,410,801,427,813,456,904],[456,904,427,813,410,801,384,811,366,805],[609,638,585,628,566,562,538,519,494,500],[494,500,538,520,570,573,538,520,494,500],[494,500,538,519,576,594,520,546,493,500],[493,500,521,546,575,592,585,628,583,618,606,640],[234,-155,374,-160,246,-159,210,-142,133,-136,97,-122],[72,-113,48,-108,-6,-128],[-6,-128,48,-107,73,-113],[95,-121,133,-137,210,-142,234,-156,210,-142,107,-126,210,-142,234,-155],[47,380,63,330,47,399,108,436,134,474],[135,474,109,436,49,401,63,330,76,316,106,310,150,267,188,285,232,287,285,254],[285,254,232,287,190,285,151,267,109,309,71,321,46,375],[575,630,549,631,520,670,440,677,422,663,368,661,422,663,440,677,514,671,548,632,576,629],[576,629,548,632,514,671],[-518,-259,-494,-255,-420,-327,-375,-311,-430,-323,-420,-331,-431,-353,-408,-380,-424,-409,-416,-428,-396,-432],[-396,-432,-416,-428,-424,-409,-408,-380,-431,-353,-421,-328,-495,-254,-518,-259],[202,-827,226,-771,255,-752],[256,-753,207,-799,195,-841,155,-869,130,-977],[128,-978,155,-868,198,-838,206,-800],[-350,-486,-387,-489,-458,-533,-518,-551,-577,-614,-518,-552,-460,-535,-386,-489,-350,-486],[-54,683,12,656,89,677,161,679,203,634,230,629],[249,625,313,630,249,625],[229,629,202,635,161,680,89,677,12,656,-53,683],[-296,-587,-299,-557,-330,-520],[-348,-501,-554,-654,-346,-500],[-330,-520,-300,-556,-296,-587,-299,-557,-326,-527],[332,80,421,-40,468,-19,507,-18],[537,-29,552,-79,533,-144,552,-79,538,-30],[509,-18,468,-19,421,-40,330,82],[492,621,491,589,477,575,467,531,477,576,491,589,495,638,482,654,455,648,441,568,410,488,387,457,410,489,441,568,453,645,482,656],[455,454,437,447,427,420,441,453,455,456],[377,453,342,462,307,453,338,460,378,453],[-235,-266,-160,-202],[-160,-202,-235,-266],[-235,-266,-165,-214,-160,-200],[-160,-199,-165,-214,-235,-266],[409,516,392,524,381,552,333,570,291,615],[291,615,333,570,381,553,390,527,409,516],[427,373,470,342,513,346,543,336,577,360,576,379,597,406,595,439,593,418,587,429,597,406,576,379,569,346,543,336,513,345,471,342,451,357],[-487,378,-503,405,-501,459,-479,499,-510,566,-505,625,-510,566,-479,498,-501,459,-503,404,-488,378],[-255,-1055,-273,-980,-303,-963,-318,-930,-308,-814,-317,-930,-302,-963,-272,-980,-255,-1054],[55,382,168,386,233,403,168,386,55,382],[-587,304,-578,319,-510,340,-491,367],[-491,369,-511,340,-578,320,-587,304],[516,679,538,721,533,821,546,852,533,821,538,721,516,679],[-141,-119,-78,-114,-58,-101,-80,-114,-142,-119],[-603,389,-556,419,-511,426],[-491,426,-438,444,-429,439,-438,445,-490,426],[-510,426,-556,419,-604,389],[351,253,404,252,407,276,432,300,441,349],[442,349,433,300,407,276,405,252,391,250],[-364,-387,-351,-394,-347,-447,-352,-394,-364,-387],[-637,-535,-552,-486],[-552,-486,-636,-535],[-51,-95,-10,-32,-50,-81,-49,-93],[-51,-95,-10,-32,-50,-81,-49,-93],[-484,764,-520,661,-513,633],[-513,633,-520,661,-484,764],[497,484,556,480,548,456,518,430,488,442],[-426,-179,-426,-153,-443,-117,-426,-153,-426,-179],[383,-159,400,-148,499,-144],[499,-144,400,-148,383,-159],[331,353,359,425,378,442],[377,442,359,425,349,381,331,353],[-541,117,-534,56,-504,5,-534,56,-542,117],[79,776,85,744,84,772,45,847,79,776],[309,-51,412,-75,309,-51],[-314,-805,-348,-727],[-348,-727,-312,-807],[280,494,219,559],[219,559,279,494],[-147,133,-217,88,-146,133],[-371,56,-381,5,-362,-16,-382,5,-368,49],[555,531,598,508],[-88,-126,-98,-175,-88,-126],[-268,-360,-288,-364,-311,-351,-288,-364,-268,-360],[231,207,205,232,212,248,205,233,215,226],[-745,2108,-697,2119,-653,2180,-652,2215,-536,2236,-469,2291,-373,2330,-370,2361,-341,2383,-196,2436,-163,2475,13,2567,55,2613,120,2599,187,2638,276,2648,363,2685,276,2647,188,2638,121,2599,55,2612,-3,2553,-162,2475,-195,2436,-340,2383,-369,2360,-373,2330,-469,2291,-536,2236,-653,2216,-653,2180,-712,2111,-779,2095,-826,2110,-903,2080],[-903,2079,-827,2109,-779,2095,-745,2108],[-904,1121,-866,1175,-772,1247,-834,1309,-810,1366,-801,1477,-839,1537,-823,1559,-835,1728,-867,1751,-893,1888,-867,1751,-836,1729,-823,1559,-839,1537,-801,1477,-810,1365,-833,1309,-772,1247,-874,1163],[-541,1163,-634,1189,-511,1156,-368,1187,-129,1148,20,1172,166,1231,228,1237,305,1295,431,1354,597,1357,430,1353,305,1295,228,1236,-64,1157,-129,1149,-368,1188,-511,1157,-542,1165],[465,911,554,886,633,890,665,858,731,844,715,697,698,674,736,836,684,856,793,829,878,766,793,829,665,858,633,890,554,886,465,911],[458,915,434,945,438,1029,535,1243,530,1343],[530,1364,522,1446,530,1366],[531,1344,536,1243,439,1029,440,980],[-617,-236,-787,-266,-846,-250,-902,-205],[-903,-205,-846,-250,-787,-265,-617,-236],[-891,894,-794,787,-798,663,-831,589,-808,533,-831,589,-798,663,-795,787,-902,908],[757,2404,757,2353,639,2052,757,2353,780,2496,782,2590,728,2641,714,2678,728,2640,782,2590,757,2404],[-764,1239,-742,1196,-687,1232,-639,1196],[-639,1196,-687,1232,-743,1193,-765,1238],[-766,1240,-691,1051,-598,939,-593,871],[-588,872,-598,940,-692,1053,-764,1240],[523,1456,551,1652,545,1761,637,2044],[637,2044,545,1761,552,1652,524,1456],[-753,-658,-715,-646,-637,-546],[-643,-543,-718,-595,-756,-664,-904,-730],[-904,-730,-777,-670,-718,-594,-644,-543],[-641,-544,-672,-603,-716,-646,-747,-651],[-599,86,-608,139,-722,294,-804,524],[-804,524,-721,294,-630,175],[901,1276,836,1384,607,1355],[605,1356,818,1389,863,1349],[670,606,742,594,736,643,760,652,735,642,744,546,730,517,758,392,775,384,759,392,733,483,745,544,732,592,635,613,653,607],[641,2735,584,2764,583,2824,517,2884,583,2824,584,2763,706,2683],[737,2661,824,2630,736,2661],[481,1131,432,1162,357,1169,289,1264],[279,1285,233,1400,279,1285],[289,1264,357,1169,433,1162,482,1130],[902,1176,861,1079,872,1053,839,898,872,1053,861,1079,901,1176],[703,583,654,540,684,495,654,476,684,495,654,540,667,560,653,597],[874,2426,859,2460,868,2548,830,2621],[830,2621,868,2548,863,2439,905,2425],[373,2687,573,2765],[573,2765,373,2688],[742,491,831,517,742,491],[-863,1187,-876,1213,-836,1283,-845,1312],[-845,1312,-836,1283,-877,1212,-863,1187],[766,660,829,749,865,761],[865,761,829,749,766,660],[737,2673,793,2732,797,2771,794,2733,737,2673]];
+const FAR_TOWNS = [["New York",589,459],["Philadelphia",-395,-387],["Trenton",-37,-92],["Princeton",35,54],["Toms River",426,-385],["Newark",448,485],["Long Branch",601,4],["New Brunswick",211,207],["Allentown",-655,336],["Barnegat Light",504,-604],["Asbury Park",584,-89],["Morristown",186,553],["Hammonton",-87,-737],["Freehold",362,-44],["Easton",-433,435],["Newton",-45,843],["Poughkeepsie",662,1557],["Kingston",594,1809],["Dover",-700,-1270],["Cape May",-175,-1518],["Albany",807,2613],["Scranton",-817,1233],["Salisbury",-764,-2157]];
+const FAR_ROUTES = [["95",166,-22,-89,-287,247,191,-308,-322,-475,-471],["195",-19,-129,234,-156,469,-152],["287",257,273,138,480,259,676,430,818],["78",-93,385,155,387,-321,402,-587,304,576,476],["80",-51,682,172,674,481,670,-370,753,-569,850],["GSP",338,211,512,21,486,-202,417,-415,387,457],["276",-304,-152,-526,-217],["295",5,-48,-81,-261,-236,-419,-439,-522],["476",-553,-44,-549,-279]];
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const P = (light, dark) => ({ light, dark });
 // Natural colors: parchment and bark, moss for the county, river blue.
 const GROUND = P("#F6F4EA", "#20261F"), INK = P("#2C3527", "#EEF0E4"), SOFT = P("#2C3527C7", "#EEF0E4C7");
 const LAND = P("#E3E3CC", "#2E372B"), MOSS = P("#BFCE9F", "#4C6040"), RIVER_BLUE = P("#7FAEBB", "#4F8798"), ROAD = P("#FFFDF3", "#7C8A6C"), HIGHWAY = P("#C98F4E", "#C79A62"), ROUTE = P("#7A5530", "#E0BC8C");
-// One color for each hotspot: rust, river blue, ochre, plum, pine, clay, bark. More hotspots than colors share stone.
-const HUES = [P("#B4492A", "#E8825F"), P("#22577A", "#8CC4E0"), P("#C68A12", "#F0C050"), P("#7A3F69", "#D79AC5"), P("#2F6B3C", "#9AD69B"), P("#D0705F", "#F5B0A0"), P("#6B4A2F", "#CDA680")];
+// One color for each hotspot: rust, river blue, ochre, plum, pine, clay, bark, teal, violet, olive, rose, sky. More hotspots than colors share stone.
+const HUES = [P("#B4492A", "#E8825F"), P("#22577A", "#8CC4E0"), P("#C68A12", "#F0C050"), P("#7A3F69", "#D79AC5"), P("#2F6B3C", "#9AD69B"), P("#D0705F", "#F5B0A0"), P("#6B4A2F", "#CDA680"), P("#2C8C84", "#7FD6CC"), P("#5B5795", "#B4B0EC"), P("#7D7A1E", "#CFCB6A"), P("#BD4F78", "#F2A3C0"), P("#4A90B8", "#A9D8F0")];
 const STONE = P("#7B7F72", "#A3A898");
-const { t, second, root } = system({ ground: GROUND, well: LAND, ink: INK, gray: SOFT, accent: P("#2F6B3C", "#9AD69B") });
+const { t, second, root } = system({ ground: GROUND, well: LAND, ink: INK, gray: SOFT, accent: P("#2F6B3C", "#9AD69B") }), PINE = P("#2F6B3C", "#9AD69B");
 const OLD = 2 * DAY + 3600000, LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
-const NJ = "America/New_York", MOST = 40;
+const NJ = "America/New_York", MOST = 40, KEEP = 160, RADII = [10, 20, 50];
 const text = v => (typeof v === "string" ? v.trim() : ""), degree = v => (typeof v === "number" && isFinite(v) ? v : null);
-const birdsOf = ctx => settingsOf(ctx).option === "Confirmed only" ? ctx.state.birds.filter(b => b.confirmed) : ctx.state.birds;
-// More birds can be found than the list holds: then the count has a plus.
-const total = ctx => { const n = birdsOf(ctx).length; return ctx.state.total > ctx.state.birds.length && n ? n + "+ birds" : count(n, "bird"); };
+const radiusOf = ctx => RADII.includes(ctx.state.radius) ? ctx.state.radius : RADII[0];
+// Of each bird in the chosen list, the latest report inside the circle, newest first.
+const inside = ctx => { const out = []; for (const b of ctx.state.birds) { if (b.seen !== (ctx.state.photo === true)) continue;
+    const near = b.reports.find(([miles]) => miles === null || miles <= radiusOf(ctx)); if (!near) continue;
+    const [, at, seenAt, confirmed, streak, list] = near, [place, lat, lng] = ctx.state.places[at] || ["", null, null];
+    out.push({ name: b.name, place, lat, lng, seenAt, confirmed: confirmed === 1, streak, url: /^S[0-9]+$/.test(list) ? "https://ebird.org/checklist/" + list : "" }); }
+  return out.sort((a, b) => (a.seenAt < b.seenAt ? 1 : a.seenAt > b.seenAt ? -1 : 0)).slice(0, MOST); };
+const birdsOf = ctx => settingsOf(ctx).option === "Confirmed only" ? inside(ctx).filter(b => b.confirmed) : inside(ctx);
+// More birds can be found than the list holds: the count is of all, the list has the newest.
+const total = ctx => { const n = birdsOf(ctx).length, all = ctx.state.totals[ctx.state.photo ? "seen" : "unseen"]?.[RADII.indexOf(radiusOf(ctx))]; return String(n === MOST && all > n && settingsOf(ctx).option !== "Confirmed only" ? all : n); };
+const totalWords = ctx => total(ctx) + (total(ctx) === "1" ? " bird" : " birds") + (ctx.state.photo ? " to photograph" : " to see");
 const isOld = ctx => ctx.state.at > 0 && ctx.now - ctx.state.at >= OLD;
 // Calendar days in New Jersey, where the birds are.
 const ago = (b, ctx) => { const n = dayOf(ctx.now, NJ) - dayOf(b.seenAt, NJ); return isNaN(n) ? "" : n <= 0 ? "today" : count(n, "day") + " ago"; };
-const emptyWords = ctx => !ctx.state.at ? ["No birds yet", "Coming soon"] : ctx.state.birds.length ? ["None confirmed", "Only unconfirmed reports"] : ["Nothing new", "No unseen birds reported"];
+const emptyWords = ctx => !ctx.state.at ? ["No birds yet", "Coming soon"] : inside(ctx).length ? ["None confirmed", "Only unconfirmed reports"] : ctx.state.photo ? ["Nothing new", "No birds to photograph"] : ["Nothing new", "No unseen birds this close"];
 const age = (ctx, z) => HStack({ spacing: 4, maxWidth: "infinity", height: z * 1.2 }, second("Age", z), Text({ date: ctx.state.at, style: "relative", font: z, color: SOFT, lineLimit: 1, ...LEFT }));
-const spotsOf = ctx => { const spots = new Map(); for (const b of ctx.state.birds) if (b.lat !== null && b.lng !== null) { const key = b.lat + "," + b.lng; if (!spots.has(key)) spots.set(key, { lat: b.lat, lng: b.lng, color: HUES[spots.size] || STONE }); } return spots; };
+const spotsOf = ctx => { const spots = new Map(); for (const b of birdsOf(ctx)) if (b.lat !== null && b.lng !== null) { const key = b.lat + "," + b.lng; if (!spots.has(key)) spots.set(key, { lat: b.lat, lng: b.lng, color: HUES[spots.size] || STONE }); } return spots; };
 const dot = (color, size) => Circle({ fill: color, width: size, height: size });
 
 // MAP. Lines are cut at the frame, so nothing is drawn outside it. Path steps are rounded to keep the picture small.
@@ -75,48 +88,49 @@ const map = (ctx, w, h, size) => {
   const spots = [...spotsOf(ctx).values()].map(s => ({ color: s.color, x: (s.lng + 74.7) * 849, y: (s.lat - 40.3) * 1112 }));   // tenths of a km, as in the lines above
   const xs = spots.length ? spots.map(s => s.x) : [0], ys = spots.length ? spots.map(s => s.y) : [-20];
   const mid = v => (Math.min(...v) + Math.max(...v)) / 2, span = v => Math.max(...v) - Math.min(...v), cx = mid(xs), cy = mid(ys);
+  // The button for the distance and the source have the top, so the dots are centered in what is below it.
+  const TOP = 40, middle = (TOP + (h - 12 - TOP) / 2) / h;
   // Wide enough for every dot with room around it, and never closer than 22 km across.
-  const wide = Math.max(220, span(xs) / 0.66, span(ys) / 0.66 * w / h), high = wide * h / w;
-  const at = ([x, y]) => [0.5 + (x - cx) / wide, 0.5 - (y - cy) / high], lines = all => packs(all.map(l => cutLine(pairs(l).map(at)))), areas = all => packs(all.map(l => cutArea(pairs(l).map(at))));
+  const wide = Math.max(220, span(xs) / 0.72, span(ys) / 0.8 * w / (h - TOP)), high = wide * h / w, far = wide > 600;
+  const at = ([x, y]) => [0.5 + (x - cx) / wide, middle - (y - cy) / high], lines = all => packs(all.map(l => cutLine(pairs(l).map(at)))), areas = all => packs(all.map(l => cutArea(pairs(l).map(at))));
   const path = paint => d => Path({ d, width: w, height: h, ...paint });
   // Names stand only where they hit no hotspot, no other name and no edge.
   const taken = spots.map(s => { const [x, y] = at([s.x, s.y]); return { x: x * w - size / 2 - 1, y: y * h - size / 2 - 1, w: size + 2, h: size + 2 }; });
   const free = b => b.x >= 6 && b.y >= 16 && b.x + b.w <= w - 5 && b.y + b.h <= h - 20 && !taken.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
   const put = (boxes) => { const b = boxes.find(free); if (b) taken.push(b); return b; };
-  // The source stands in the first corner that has no hotspot.
-  const corners = [[10, h - 40], [w - 60, h - 40], [10, 10], [w - 60, 10]].map(([x, y]) => ({ x, y, w: 54, h: 30 }));
-  const source = corners.find(c => !taken.some(o => c.x < o.x + o.w && o.x < c.x + c.w && c.y < o.y + o.h && o.y < c.y + c.h)) || corners[0];
-  taken.push(source);
+  taken.push({ x: 0, y: 0, w, h: TOP });
   const label = (s, b, weight) => t(s, 11, weight, { background: GROUND, cornerRadius: 4, width: b.w, height: b.h, offset: { x: b.x, y: b.y }, textAlign: "center" });
   const big = w * h > 30000, towns = [], routes = [];
   // A town is a small ring at its true place, with its name right above or below it.
-  for (const [name, x, y] of TOWNS) { if (towns.length >= (big ? 14 : 6)) break; const [px, py] = at([x, y]), X = px * w, Y = py * h, bw = Math.ceil(name.length * 7 + 10), bh = 16, spot = { x: X - 4, y: Y - 4, w: 8, h: 8 };
+  for (const [name, x, y] of far ? FAR_TOWNS : TOWNS) { if (towns.length >= (big ? 14 : 6)) break; const [px, py] = at([x, y]), X = px * w, Y = py * h, bw = Math.ceil(name.length * 7 + 10), bh = 16, spot = { x: X - 4, y: Y - 4, w: 8, h: 8 };
     if (bw > w - 11 || !free(spot)) continue;
     const bx = Math.min(Math.max(X - bw / 2, 6), w - 5 - bw), b = put([{ x: bx, y: Y - bh - 4, w: bw, h: bh }, { x: bx, y: Y + 4, w: bw, h: bh }]);
     if (b) { taken.push(spot); towns.push(Circle({ fill: GROUND, width: 7, height: 7, border: { color: INK, width: 2 }, clip: "circle", offset: { x: X - 3.5, y: Y - 3.5 } }), label(name, b, "semibold")); } }
-  for (const [name, ...where] of ROUTES) { if (routes.length >= (big ? 6 : 2)) break; const bw = name.length * 7 + 8;
+  for (const [name, ...where] of far ? FAR_ROUTES : ROUTES) { if (routes.length >= (big ? 6 : 2)) break; const bw = name.length * 7 + 8;
     const b = put(pairs(where).map(at).map(([x, y]) => ({ x: x * w - bw / 2, y: y * h - 7.5, w: bw, h: 15 }))); if (b) routes.push(t(name, 11, "regular", { color: GROUND, background: ROUTE, cornerRadius: 4, width: b.w, height: b.h, offset: { x: b.x, y: b.y }, textAlign: "center" })); }
   return ZStack({ align: "topLeading", width: w, height: h, background: LAND, label: "Map of the hotspots" },
-    areas(COUNTY).map(path({ fill: MOSS })), areas(WATER).map(path({ fill: RIVER_BLUE })), lines(STREAMS).map(path({ stroke: RIVER_BLUE, lineWidth: 1 })),
-    lines(ROADS).map(path({ stroke: ROAD, lineWidth: 1 })), lines(HIGHWAYS).map(path({ stroke: HIGHWAY, lineWidth: 2 })), routes, towns,
-    t("eBird", 13, "regular", { background: GROUND, cornerRadius: 6, padding: { horizontal: 6, vertical: 2 }, offset: { x: source.x + 6, y: source.y + 4 } }),
+    areas(SEA).map(path({ fill: RIVER_BLUE })), areas(COUNTY).map(path({ fill: MOSS })), areas(WATER).map(path({ fill: RIVER_BLUE })), far ? null : lines(STREAMS).map(path({ stroke: RIVER_BLUE, lineWidth: 1 })),
+    far ? null : lines(ROADS).map(path({ stroke: ROAD, lineWidth: 1 })), lines(far ? FAR_ROADS : HIGHWAYS).map(path({ stroke: HIGHWAY, lineWidth: far ? 1.5 : 2 })), routes, towns,
+    t("eBird", 13, "regular", { background: GROUND, cornerRadius: 6, padding: { horizontal: 4, vertical: 3 }, offset: { x: 67, y: 15 } }),
     spots.map(s => { const [x, y] = at([s.x, s.y]); return Circle({ fill: s.color, width: size, height: size, border: { color: GROUND, width: 2 }, clip: "circle", offset: { x: x * w - size / 2, y: y * h - size / 2 } }); }));
 };
 
 widget = {
   layout: 2,
   settings: { option: { title: "Reports", type: "list", choices: ["All", "Confirmed only"], default: "All" } },
-  initialState: { at: 0, area: "", total: 0, birds: [] },
+  initialState: { at: 0, area: "", totals: {}, places: [], birds: [], radius: 10, photo: false },
   refreshMinutes: 60,
   // A scheduled task publishes data.json. The iPhone stores it under "data" and runs load().
   async load(ctx) {
     const d = storage.get("data", null), at = d && typeof d.at === "string" ? Date.parse(d.at) : NaN;
     ctx.state.at = isNaN(at) ? 0 : at;
     ctx.state.area = d ? text(d.area) : "";
-    ctx.state.birds = (d && Array.isArray(d.birds) ? d.birds : []).filter(b => b && text(b.name)).slice(0, MOST)
-      .map(b => ({ name: text(b.name), place: text(b.place), lat: degree(b.lat), lng: degree(b.lng), seenAt: text(b.seenAt), confirmed: b.confirmed === true, streak: Number.isInteger(b.streak) ? b.streak : 1, url: /^https:\/\/ebird\.org\//.test(text(b.url)) ? text(b.url) : "" }));
-    ctx.state.total = d && typeof d.total === "number" ? d.total : ctx.state.birds.length;
+    ctx.state.totals = d && d.totals && typeof d.totals === "object" ? d.totals : {};
+    ctx.state.places = (d && Array.isArray(d.places) ? d.places : []).map(p => Array.isArray(p) ? [text(p[0]), degree(p[1]), degree(p[2])] : ["", null, null]);
+    ctx.state.birds = (d && Array.isArray(d.birds) ? d.birds : []).filter(b => b && text(b.name)).slice(0, KEEP).map(b => ({ name: text(b.name), seen: b.seen === true,
+      reports: (Array.isArray(b.reports) ? b.reports : []).filter(Array.isArray).slice(0, RADII.length).map(([miles, place, at, confirmed, streak, list]) => [degree(miles), degree(place) ?? -1, text(at), confirmed === 1 ? 1 : 0, Number.isInteger(streak) ? streak : 1, text(list)]) }));
   },
+  actions: { nextRadius(ctx) { ctx.state.radius = RADII[(RADII.indexOf(radiusOf(ctx)) + 1) % RADII.length]; }, nextList(ctx) { ctx.state.photo = !ctx.state.photo; } },
   // The days change at midnight in New Jersey.
   timeline(ctx) {
     const today = dayOf(ctx.now, NJ), out = []; let at = Math.ceil((ctx.now + 1) / 3600000) * 3600000;
@@ -132,32 +146,39 @@ widget = {
     const mark = (b, z) => b.confirmed ? null : t("?", z, "bold", { label: "Unconfirmed", fixedSize: true });
     // Reported on this many days in a row at the same place.
     const again = b => b.streak > 1 ? b.streak + " in a row" : "";
+    // One button takes the next distance, one the other list: birds not seen yet, or seen but not photographed. Each list starts at page 1.
+    const miles = radiusOf(ctx), photo = ctx.state.photo === true, id = (photo ? "photo" : "birds") + miles;
+    const reach = (words, width, o) => Button({ action: "nextRadius", style: "plain", label: miles === 10 ? "Search radius, 10 miles" : miles === 20 ? "Search radius, 20 miles" : "Search radius, 50 miles", width, height: 32, ...o },
+      t(words, small ? 11 : 13, "semibold", { color: GROUND, background: PINE, clip: "capsule", width, height: 24, textAlign: "center", minScale: 0.7 }));
+    const other = (width, node, o) => Button({ action: "nextList", style: "plain", label: photo ? "Showing seen birds with no photo" : "Showing birds not seen yet", width, height: 32, ...o }, node);
+    const which = Icon(photo ? "camera" : "binoculars", { font: 17, style: "fill", color: GROUND, background: PINE, clip: "capsule", width: 32, height: 24 });
     if (small) {
       const base = { ...root, spacing: 0, align: "leading", padding: { horizontal: 4, bottom: 4 } };
-      if (!list.length) { const [big] = emptyWords(ctx); return VStack({ ...base, padding: 4 }, Icon("bird", { font: 48, style: "fill", color: "accent", accentable: true }), Spacer({ minLength: 0 }), old ? age(ctx, 13) : second(ctx.state.area || "New Jersey", 13, { minScale: 0.8, ...LEFT }), t(big, 17, "bold", { minScale: 0.8, padding: { top: 4 }, ...LEFT })); }
-      return VStack(base, List({ id: "birds", spacing: 0 }, Header({ height: 32 }, t(total(ctx), 15, "semibold", { minScale: 0.8, ...LEFT })),
+      if (!list.length) { const [big] = emptyWords(ctx); return VStack({ ...base, padding: 4 }, HStack({ spacing: 8 }, other(32, which), reach(miles + " mi", 48)), Icon("bird", { font: 40, style: "fill", color: "accent", accentable: true }), Spacer({ minLength: 0 }), old ? age(ctx, 13) : second((ctx.state.area ? "Near " + ctx.state.area : "New Jersey"), 13, { minScale: 0.8, ...LEFT }), t(big, 17, "bold", { minScale: 0.8, padding: { top: 4 }, ...LEFT })); }
+      return VStack(base, List({ id, spacing: 0 }, Header({ height: 32 }, other(32, which), reach(miles + " mi", 40), Spacer({ minLength: 0 })),
         list.map(b => link(b, VStack({ align: "leading", spacing: 2, height: (H - 68) / 2, ...LEFT }, t(b.name + (b.confirmed ? "" : " ?"), 11, "semibold", { minScale: 0.6, ...LEFT }),
           HStack({ spacing: 5, maxWidth: "infinity" }, dot(colorOf(b), 8), second(b.place || "New Jersey", 11, { minScale: 0.8, ...LEFT })),
           second(old ? "Old list" : ago(b, ctx) + ", eBird" + (again(b) && ", " + again(b)), 11, { minScale: 0.75, ...LEFT }))))));
     }
-    const mapWidth = Math.round(W / 3), page = (...kids) => HStack({ ...root, fullBleed: true, padding: 0, spacing: 0, align: "top" }, map(ctx, mapWidth, H, 14),
-      VStack({ align: "leading", spacing: 0, ...FULL, padding: { top: 16, bottom: 20, leading: 12, trailing: 16 } }, kids));
+    const mapWidth = Math.round(W / 3), page = (...kids) => HStack({ ...root, fullBleed: true, padding: 0, spacing: 0, align: "top" }, ZStack({ align: "topLeading", width: mapWidth, height: H }, map(ctx, mapWidth, H, 14), reach(miles + " mi", 52, { offset: { x: 11, y: 10 } })),
+      VStack({ align: "leading", spacing: 0, ...FULL, padding: { top: medium ? 12 : 16, bottom: medium ? 16 : 20, leading: 12, trailing: 16 } }, kids));
+    const pick = other(96, t((old ? "Old, " : total(ctx) + " ") + (photo ? "no photo" : "unseen"), 13, "semibold", { color: GROUND, background: PINE, clip: "capsule", width: 96, height: 24, textAlign: "center", minScale: 0.7 }));
     if (!list.length) { const [big, note] = emptyWords(ctx);
-      return page(Icon("bird", { font: 48, style: "fill", color: "accent", accentable: true }), Spacer({ minLength: 0 }), old ? age(ctx, 13) : second(ctx.state.area || "New Jersey", 13, { minScale: 0.8, ...LEFT }),
+      return page(pick, Icon("bird", { font: medium ? 28 : 40, style: "fill", color: "accent", accentable: true }), Spacer({ minLength: 0 }), old ? age(ctx, 13) : second((ctx.state.area ? "Near " + ctx.state.area : "New Jersey"), 13, { minScale: 0.8, ...LEFT }),
         t(big, medium ? 20 : 28, "bold", { minScale: 0.7, padding: { top: 4 }, ...LEFT }), second(note, 13, { minScale: 0.8, padding: { top: 4 }, ...LEFT })); }
-    const rows = medium ? 3 : xl ? 12 : wide ? 6 : 8, head = medium ? 28 : 32, high = (H - 36 - head) / rows;
+    const rows = medium ? 3 : xl ? 12 : wide ? 6 : 8, head = 32, high = (H - (medium ? 28 : 36) - head) / rows;
     const z = wide ? 15 : 11, name = b => [t(b.name, z, "semibold", { minScale: 0.6, layoutPriority: 1 }), mark(b, z), Spacer({ minLength: 0 }), again(b) ? second(again(b), z, { fixedSize: true }) : null], where = b => b.place || "New Jersey";
     const line = (words) => second(words, z, { minScale: 0.8, ...LEFT }), spot = b => Circle({ fill: colorOf(b), width: 8, height: 8 });
     const row = b => link(b, VStack({ align: "leading", spacing: 2, height: high, ...LEFT }, HStack({ spacing: 5, maxWidth: "infinity" }, spot(b), name(b)),
       line(ago(b, ctx) + ", " + where(b))));
-    return page(List({ id: "birds", spacing: 0 }, Header({ height: head }, old ? Text({ date: ctx.state.at, style: "relative", font: 15, color: SOFT, lineLimit: 1, minScale: 0.7, ...LEFT }) : t(total(ctx), medium ? 15 : 17, "semibold", { minScale: 0.7, ...LEFT })), list.map(row)));
+    return page(List({ id, spacing: 0 }, Header({ height: head }, pick, Spacer({ minLength: 0 })), list.map(row)));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => VStack({ spacing: 0 }, Icon("bird", { font: 20, style: "fill" }), Text(String(birdsOf(ctx).length), { font: 17, weight: "bold", lineLimit: 1, minScale: 0.6 })),
     rectangular: ctx => { const list = birdsOf(ctx), [big, note] = emptyWords(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
-      Text(list.length ? total(ctx) + " to see" : big, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
+      Text(list.length ? totalWords(ctx) : big, { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }),
       list.length ? list.slice(0, 2).map(b => Text(b.name, { font: 15, lineLimit: 1, minScale: 0.6 })) : Text(note, { font: 15, lineLimit: 2 })); },
-    inline: ctx => Text(birdsOf(ctx).length ? total(ctx) + " to see" : emptyWords(ctx)[0]),
+    inline: ctx => Text(birdsOf(ctx).length ? totalWords(ctx) : emptyWords(ctx)[0]),
   },
 };

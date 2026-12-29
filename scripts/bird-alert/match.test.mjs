@@ -2,15 +2,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { NJ_STATE_LIST } from "../../hobbies/bird-watching/nj-state-list.js";
-import { addStreaks, dayBefore, findUnseen, shortPlace } from "./match.mjs";
+import { addStreaks, dayBefore, findWithoutPhoto, milesBetween, pack, reportsByRadius, shortPlace } from "./match.mjs";
 
 const read = async (name) => JSON.parse(await readFile(new URL(`sample/${name}`, import.meta.url), "utf8"));
-const { lifeList, seenRows } = await read("bird-log.json");
+const log = { stateList: NJ_STATE_LIST, ...(await read("bird-log.json")) };
 const observations = await read("observations.json");
-const birds = findUnseen({ stateList: NJ_STATE_LIST, lifeList, seenRows, observations });
+const center = { lat: 40.28, lng: -74.7 };
+const find = (radii, limit = 40, from = observations) => reportsByRadius({ ...log, observations: from, center, radii, limit });
+const names = (reports, seen) => pack(reports).birds.filter((b) => b.seen === seen).map((b) => b.name);
+const { reports } = find([10]);
+const { places, birds } = pack(reports);
+const at = (name) => birds.find((b) => b.name === name).reports;
 
-test("lists only unseen, countable NJ species, newest first", () => {
-	assert.deepEqual(birds.map((b) => b.name), [
+test("lists only countable NJ species without a photo, newest first", () => {
+	assert.deepEqual(names(reports, false), [
 		"Painted Bunting",
 		"Blue Jay",
 		"Yellow-rumped Warbler",
@@ -19,22 +24,46 @@ test("lists only unseen, countable NJ species, newest first", () => {
 	]);
 });
 
+test("keeps seen birds without a photo in their own list, and leaves photographed ones out", () => {
+	const all = findWithoutPhoto({ ...log, observations });
+	assert.deepEqual([...all].filter(([, f]) => f.seen).map(([name]) => name), ["Wood Duck"]);
+	assert.deepEqual(names(reports, true), ["Wood Duck"]);
+	assert.ok(!all.has("Canada Goose"));
+	const both = { ...log, lifeList: [...log.lifeList, { species_common_name: "Wood Duck" }] };
+	assert.ok(!findWithoutPhoto({ ...both, observations }).has("Wood Duck"));
+});
+
 test("keeps the most recent report of a species", () => {
-	const goose = birds.find((b) => b.name === "Snow Goose");
-	assert.equal(goose.place, "Sample Lake");
-	assert.equal(goose.count, 12);
+	assert.equal(at("Snow Goose").length, 1);
+	const [[, place, time]] = at("Snow Goose");
+	assert.equal(places[place][0], "Sample Lake");
+	assert.equal(time, "2026-12-28 07:45");
 });
 
 test("flags unconfirmed reports and hides private places", () => {
-	assert.equal(birds[0].confirmed, false);
-	assert.equal(birds[0].place, "Private place");
-	assert.equal(birds[1].confirmed, true);
+	const [[, place, , confirmed]] = at("Painted Bunting");
+	assert.equal(confirmed, 0);
+	assert.deepEqual(places[place], ["Private place", null, null]);
+	assert.equal(at("Blue Jay")[0][3], 1);
 });
 
-test("gives public places a position and private ones none", () => {
-	const at = (name) => birds.find((b) => b.name === name);
-	assert.deepEqual([at("Snow Goose").lat, at("Snow Goose").lng], [40.27, -74.64]);
-	assert.deepEqual([at("Painted Bunting").lat, at("Painted Bunting").lng], [null, null]);
+test("measures miles", () => {
+	// New York to Philadelphia, city hall to city hall
+	assert.equal(Math.round(milesBetween({ lat: 40.7128, lng: -74.006 }, { lat: 39.9526, lng: -75.1652 })), 81);
+});
+
+test("keeps the latest report inside each circle", () => {
+	const jay = observations.find((o) => o.comName === "Blue Jay");
+	const far = { ...jay, lat: 40.5, lng: -74.5, locId: "L99", locName: "Far Woods", obsDt: "2026-12-28 16:00" };
+	const tooFar = { ...jay, lat: 41.3, lng: -74.5, locId: "L98", locName: "Farther Woods", obsDt: "2026-12-28 17:00" };
+	const wide = find([10, 20, 50], 40, [jay, far, tooFar]);
+	assert.deepEqual(wide.totals, { unseen: [1, 1, 1], seen: [0, 0, 0] });
+	assert.deepEqual(pack(wide.reports).birds[0].reports.map(([miles, , time]) => [miles, time]), [
+		[19, "2026-12-28 16:00"],
+		[7, "2026-12-28 10:05"],
+	]);
+	assert.deepEqual(find([10], 2).totals.unseen, [5]); // the count is whole when the list is cut
+	assert.equal(names(find([10], 2).reports, false).length, 2);
 });
 
 test("shortens place names", () => {
@@ -54,9 +83,9 @@ test("counts days in a row at the same place only", async () => {
 		requests++;
 		return history.filter((o) => o.locId === locId && o.obsDt.startsWith(day));
 	};
-	const withStreaks = await addStreaks(birds, reportsOn, 7);
-	const streak = Object.fromEntries(withStreaks.map((b) => [b.name, b.streak]));
-	assert.deepEqual(streak, {
+	const unseen = reports.filter((r) => !r.seen);
+	const streaks = async (max) => Object.fromEntries((await addStreaks(unseen, reportsOn, max)).map((r) => [r.name, r.streak]));
+	assert.deepEqual(await streaks(7), {
 		"Painted Bunting": 1,
 		"Blue Jay": 1, // the day before it was at another place
 		"Yellow-rumped Warbler": 1,
@@ -64,8 +93,7 @@ test("counts days in a row at the same place only", async () => {
 		"Black-bellied Whistling-Duck": 2,
 	});
 	assert.equal(requests, 6); // a shared place and day is asked for once
-	assert.ok(withStreaks.every((b) => !("locId" in b) && !("speciesCode" in b)));
-	assert.equal((await addStreaks(birds, reportsOn, 2)).find((b) => b.name === "Snow Goose").streak, 2);
+	assert.equal((await streaks(2))["Snow Goose"], 2);
 });
 
 test("steps back over a new year", () => {

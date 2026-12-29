@@ -5,19 +5,24 @@ export function normName(str) {
 	return (str || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z\/]/g, "");
 }
 
-// Names of the NJ species Irene has seen, by the same rules as the website:
-// anything in life_list (photographed), plus seen_species (seen, no photo).
-export function seenSpecies(stateList, lifeList, seenRows) {
+// What Irene has of each NJ species, as Map(name -> "photo" | "seen" | "unseen"), by the
+// same rules as the website: life_list means photographed, seen_species means seen
+// without a photo, and a species in both is photographed.
+export function speciesStatus({ stateList, lifeList, seenRows }) {
 	const logged = new Set();
 	for (const b of lifeList) {
 		logged.add(normName(b.species_common_name));
 		if (b.species_scientific_name) logged.add(normName(b.species_scientific_name));
 	}
 	const seen = new Set(seenRows.map((r) => r.species_name));
+	const status = new Map();
 	for (const { species } of stateList) {
-		for (const sp of species) if (sp.keys.some((k) => logged.has(k))) seen.add(sp.name);
+		for (const sp of species) {
+			const photo = sp.keys.some((k) => logged.has(k));
+			status.set(sp.name, photo ? "photo" : seen.has(sp.name) ? "seen" : "unseen");
+		}
 	}
-	return seen;
+	return status;
 }
 
 // Domestic birds and escapees share names with wild species but don't count.
@@ -54,39 +59,79 @@ function whereOf(obs) {
 	};
 }
 
-// The unseen NJ species among eBird observations: one entry per species, at
-// its most recent report, newest first.
-export function findUnseen({ stateList, lifeList, seenRows, observations }) {
-	const seen = seenSpecies(stateList, lifeList, seenRows);
+// The latest report of each NJ species that Irene has no photo of, as
+// Map(name -> { obs, seen }). `seen` tells the two lists of the widget apart.
+export function findWithoutPhoto({ observations, ...log }) {
+	const status = speciesStatus(log);
 	const byKey = new Map();
-	for (const { species } of stateList) {
+	for (const { species } of log.stateList) {
 		for (const sp of species) for (const k of sp.keys) byKey.set(k, sp);
 	}
 	const found = new Map();
 	for (const obs of observations) {
 		if (!isCountable(obs)) continue;
 		const sp = byKey.get(normName(obs.comName)) || byKey.get(normName(obs.sciName));
-		if (!sp || seen.has(sp.name)) continue;
+		if (!sp || status.get(sp.name) === "photo") continue;
 		const best = found.get(sp.name);
-		if (best && best.obsDt >= obs.obsDt) continue;
-		found.set(sp.name, obs);
+		if (best && best.obs.obsDt >= obs.obsDt) continue;
+		found.set(sp.name, { obs, seen: status.get(sp.name) === "seen" });
 	}
-	return [...found]
-		.map(([name, o]) => ({
-			name,
-			...whereOf(o),
-			seenAt: o.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
-			count: o.howMany ?? 0, // 0: present, not counted
+	return found;
+}
+
+const EARTH_MILES = 3958.8;
+export function milesBetween(a, b) {
+	const rad = Math.PI / 180;
+	const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2
+		+ Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+	return 2 * EARTH_MILES * Math.asin(Math.sqrt(h));
+}
+
+// What the widget needs to show any circle: for each species, its latest report inside
+// each circle. A species has more than one report when its latest one is farther out than
+// an earlier one. `limit` is the most birds in each circle, for each of the two lists.
+export function reportsByRadius({ center, radii, limit, observations, ...log }) {
+	// Rounded up, so a report never slips inside a smaller circle.
+	const milesOf = new Map(observations.map((o) => [o, Math.ceil(milesBetween(center, o))]));
+	const totals = { unseen: [], seen: [] };
+	const reports = new Map();
+	for (const radius of radii) {
+		const near = observations.filter((o) => milesOf.get(o) <= radius);
+		const found = [...findWithoutPhoto({ ...log, observations: near })]
+			.sort(([a, x], [b, y]) => y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
+		for (const seen of [false, true]) {
+			const list = found.filter(([, f]) => f.seen === seen);
+			totals[seen ? "seen" : "unseen"].push(list.length);
+			for (const [name, { obs }] of list.slice(0, limit)) reports.set(obs, { name, seen, obs, miles: milesOf.get(obs) });
+		}
+	}
+	return { totals, reports: [...reports.values()] };
+}
+
+// Packs the reports small, because the widget takes 16 KB at most:
+// places: [name, lat, lng], and birds: { name, seen, reports: [[miles, index of the place,
+// time, confirmed, days in a row, checklist]] } with the newest report first.
+export function pack(reports) {
+	const places = [];
+	const indexOf = new Map();
+	const birds = new Map();
+	for (const { name, seen, obs, miles, streak } of [...reports].sort((a, b) => b.obs.obsDt.localeCompare(a.obs.obsDt) || a.name.localeCompare(b.name))) {
+		const { place, lat, lng } = whereOf(obs);
+		const key = `${place} ${lat} ${lng}`;
+		if (!indexOf.has(key)) indexOf.set(key, places.push([place, lat, lng]) - 1);
+		if (!birds.has(name)) birds.set(name, { name, seen, reports: [] });
+		birds.get(name).reports.push([
+			miles,
+			indexOf.get(key),
+			obs.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
 			// Ordinary reports are valid without a person reviewing them. Only a report
 			// that eBird flagged as unusual, and nobody has accepted yet, is not valid.
-			confirmed: o.obsValid === true,
-			url: o.subId ? `https://ebird.org/checklist/${encodeURIComponent(o.subId)}` : "",
-			obsDt: o.obsDt,
-			locId: o.locId, // these two are for addStreaks, which takes them out again
-			speciesCode: o.speciesCode,
-		}))
-		.sort((a, b) => b.obsDt.localeCompare(a.obsDt) || a.name.localeCompare(b.name))
-		.map(({ obsDt, ...bird }) => bird);
+			obs.obsValid === true ? 1 : 0,
+			streak ?? 1,
+			obs.subId || "",
+		]);
+	}
+	return { places, birds: [...birds.values()] };
 }
 
 // "2026-01-01 09:10" -> "2025-12-31"
@@ -96,25 +141,24 @@ export function dayBefore(obsDt) {
 	return day.toISOString().slice(0, 10);
 }
 
-// Adds to each bird its streak: on how many days in a row, up to and including its
-// latest report, it was reported at that same place. 1 means that day only.
+// Adds to each report its streak: on how many days in a row, up to and including this
+// one, the bird was reported at that same place. 1 means that day only.
 // reportsOn(locId, "YYYY-MM-DD") returns that place's observations for that day.
-export async function addStreaks(birds, reportsOn, maxDays) {
+export async function addStreaks(reports, reportsOn, maxDays) {
 	const asked = new Map(); // several birds often share a place and a day
-	const reports = (locId, day) => {
-		const key = `${locId} ${day}`;
-		if (!asked.has(key)) asked.set(key, reportsOn(locId, day));
-		return asked.get(key);
-	};
-	return Promise.all(birds.map(async ({ locId, speciesCode, ...bird }) => {
+	const out = [];
+	for (const report of reports) {
+		const { locId, speciesCode, obsDt } = report.obs;
 		let streak = 1;
-		let day = dayBefore(bird.seenAt);
+		let day = dayBefore(obsDt);
 		while (locId && streak < maxDays) {
-			const there = await reports(locId, day);
-			if (!there.some((o) => o.speciesCode === speciesCode)) break;
+			const key = `${locId} ${day}`;
+			if (!asked.has(key)) asked.set(key, await reportsOn(locId, day));
+			if (!asked.get(key).some((o) => o.speciesCode === speciesCode)) break;
 			streak++;
 			day = dayBefore(day);
 		}
-		return { ...bird, streak };
-	}));
+		out.push({ ...report, streak });
+	}
+	return out;
 }

@@ -1,15 +1,17 @@
 # Unseen bird alert
 
 Once a day, this finds New Jersey birds that were recently reported on eBird
-and that Irene has not seen yet. A widget in the Claude app for iPhone shows them.
+and that Irene has not seen yet, or has seen but not photographed. A widget in the Claude app for iPhone shows them.
 
 1. A scheduled Claude task runs `find.mjs`.
 2. `find.mjs` reads the state list (`hobbies/bird-watching/nj-state-list.js`), the
    bird log in Supabase, and recent reports from the eBird API.
 3. The task publishes the result to the private widget, and the iPhone picks it up.
 
-A species counts as seen by the same rules as the website: it is in `life_list`
-or marked in `seen_species`. If the bird log or eBird can't be read, the script
+The widget has two buttons. One takes the search distance from 10 to 20 to 50 miles.
+The other changes between birds not seen yet and birds seen but not photographed, by
+the same rules as the website: `life_list` means photographed, and `seen_species`
+means seen without a photo. If the bird log or eBird can't be read, the script
 stops with an error and the widget keeps its last list.
 
 ## Why a scheduled Claude task
@@ -45,20 +47,25 @@ These are guesses. Change them freely.
 
 | Setting | Value | Meaning |
 | --- | --- | --- |
-| `regions` | `US-NJ-021` | eBird region codes to search. This is Mercer County; `US-NJ` is the whole state. |
-| `area` | Mercer County | The name shown on the widget. |
+| `region` | `US-NJ` | The eBird region to search. Reports outside New Jersey are left out at every distance. |
+| `center` | 40.28, -74.70 | Where the distance is measured from: the middle of Mercer County. |
+| `radii` | 10, 20, 50 | The distances in miles. The widget's button has the same three (`RADII` in `widget/widget.js`). |
+| `area` | Mercer County | The name shown on the widget when there is no bird. |
 | `daysBack` | 2 | How recent a report must be. |
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
-| `maxBirds` | 40 | The most birds sent to the widget. |
+| `maxBirds` | 40 | The most birds in each list at each distance, newest first. The count on the widget is of all. |
 | `maxStreak` | 7 | How many days in a row to count at most. |
 
-The widget's map is drawn for Mercer County. If you change `regions`, ask Claude to
-redraw it. Roads, water and the county line come from the US Census Bureau
-(TIGERweb, public domain). Private places are never put on the map.
+The widget's map is drawn for about 50 miles around Mercer County. If you move `center`
+far, ask Claude to redraw it. Roads, water and the county line come from the US Census Bureau
+(TIGERweb, public domain), and the coast from its data in the `us-atlas` package. Private places are never put on the map.
 
 A bird reported on two or more days in a row at the same place says so,
 such as "3 in a row". The count ends with its latest report. A day without a report ends
 it too, even if the bird was there and nobody reported it.
+
+eBird refuses quick bursts of requests, so the script asks slowly, one species at a time.
+A run takes about a minute.
 
 Escaped and domestic birds are left out, and so are reports not identified to one species.
 
