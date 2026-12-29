@@ -1,0 +1,61 @@
+# Unseen bird alert
+
+Once a day, this finds New Jersey birds that were recently reported on eBird
+and that Irene has not seen yet. A widget in the Claude app for iPhone shows them.
+
+1. A scheduled Claude task runs `find.mjs`.
+2. `find.mjs` reads the state list (`hobbies/bird-watching/nj-state-list.js`), the
+   bird log in Supabase, and recent reports from the eBird API.
+3. The task publishes the result to the private widget, and the iPhone picks it up.
+
+A species counts as seen by the same rules as the website: it is in `life_list`
+or marked in `seen_species`. If the bird log or eBird can't be read, the script
+stops with an error and the widget keeps its last list.
+
+## Why a scheduled Claude task
+
+GitHub Pages can't run jobs or keep secrets. GitHub Actions and Supabase functions
+can, but they can't publish to a private Claude widget. They would have to put the
+eBird results at a public address, which eBird's data terms don't allow for raw data.
+
+## Try it
+
+Node 22 or later, nothing to install.
+
+```sh
+node scripts/bird-alert/find.mjs --sample      # made-up data, no key needed
+node --test scripts/bird-alert/match.test.mjs
+```
+
+## Setup
+
+1. Request a free key at https://ebird.org/api/keygen.
+2. In the Claude project's cloud environment, save the key under **Network secrets**
+   for the host `api.ebird.org`, in the header `x-ebirdapitoken`. If that section is
+   missing, add an environment variable named `EBIRD_API_KEY` instead. Never put the
+   key in this repository or in a chat.
+3. In the same settings, allow `api.ebird.org` and `nojlkerunjeddcffuvbs.supabase.co`.
+4. Merge this folder to `main`, because the task runs the copy there.
+5. Ask Claude to publish the widget and create the daily task (`widget/`), then add
+   the widget from the Claude app. It needs iOS 26.4 or later.
+
+## Choices in `config.json`
+
+These are guesses. Change them freely.
+
+| Setting | Value | Meaning |
+| --- | --- | --- |
+| `regions` | `US-NJ-021` | eBird region codes to search. This is Mercer County; `US-NJ` is the whole state. |
+| `area` | Mercer County | The name shown on the widget. |
+| `daysBack` | 2 | How recent a report must be. |
+| `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
+| `maxBirds` | 40 | The most birds sent to the widget. |
+
+Escaped and domestic birds are left out, and so are reports not identified to one species.
+
+## eBird's terms
+
+The [API terms](https://www.birds.cornell.edu/home/ebird-api-terms-of-use/) allow
+non-commercial use, ask for credit to eBird.org, and tie the key to one account. This
+job is personal, credits eBird, links to each checklist, and keeps the results private.
+Keep it that way: don't share the key, publish the results, or use them commercially.

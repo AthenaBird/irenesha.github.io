@@ -1,0 +1,21 @@
+{
+	"lifeList": [
+		{
+			"species_common_name": "Yellow Warbler",
+			"species_scientific_name": "Setophaga petechia"
+		},
+		{
+			"species_common_name": "Canada Goose",
+			"species_scientific_name": "Branta canadensis"
+		},
+		{
+			"species_common_name": "Puerto Rican Tody",
+			"species_scientific_name": "Todus mexicanus"
+		}
+	],
+	"seenRows": [
+		{
+			"species_name": "Wood Duck"
+		}
+	]
+}

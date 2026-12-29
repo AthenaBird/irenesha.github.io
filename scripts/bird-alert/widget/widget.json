@@ -1,0 +1,32 @@
+{"harness": "1.1", 
+  "name": "Unseen Birds",
+  "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude.",
+  "look": {
+    "level": 3,
+    "style": "Marsh at dawn",
+    "idea": "Which unseen birds were reported nearby",
+    "hero": "A yellow bird beside the count",
+    "verdict": "4 birds / Nothing new",
+    "archetype": "number",
+    "palette": "marsh green, white ink, sun yellow",
+    "type": "rounded"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "feed": true,
+  "updates": [
+    {
+      "kind": "routine",
+      "origin": "asked",
+      "words": "a daily alert",
+      "cron": "CRON_TZ=America/New_York 43 6 * * *",
+      "when": "every morning at about 7, New Jersey time",
+      "reads": [],
+      "most": {
+        "birds": 40
+      }
+    }
+  ]
+}
