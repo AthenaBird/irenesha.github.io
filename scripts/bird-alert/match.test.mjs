@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { NJ_STATE_LIST } from "../../hobbies/bird-watching/nj-state-list.js";
-import { findUnseen, shortPlace } from "./match.mjs";
+import { addStreaks, dayBefore, findUnseen, shortPlace } from "./match.mjs";
 
 const read = async (name) => JSON.parse(await readFile(new URL(`sample/${name}`, import.meta.url), "utf8"));
 const { lifeList, seenRows } = await read("bird-log.json");
@@ -45,4 +45,29 @@ test("shortens place names", () => {
 	assert.equal(shortPlace("Sample River Wildlife Management Area--Parking Lot", 30), "Sample River Wildlife");
 	assert.equal(shortPlace("Sample Lake", 20), "Sample Lake");
 	assert.equal(shortPlace(undefined, 20), "");
+});
+
+test("counts days in a row at the same place only", async () => {
+	const history = await read("history.json");
+	let requests = 0;
+	const reportsOn = async (locId, day) => {
+		requests++;
+		return history.filter((o) => o.locId === locId && o.obsDt.startsWith(day));
+	};
+	const withStreaks = await addStreaks(birds, reportsOn, 7);
+	const streak = Object.fromEntries(withStreaks.map((b) => [b.name, b.streak]));
+	assert.deepEqual(streak, {
+		"Painted Bunting": 1,
+		"Blue Jay": 1, // the day before it was at another place
+		"Yellow-rumped Warbler": 1,
+		"Snow Goose": 3, // a gap ends the count
+		"Black-bellied Whistling-Duck": 2,
+	});
+	assert.equal(requests, 6); // a shared place and day is asked for once
+	assert.ok(withStreaks.every((b) => !("locId" in b) && !("speciesCode" in b)));
+	assert.equal((await addStreaks(birds, reportsOn, 2)).find((b) => b.name === "Snow Goose").streak, 2);
+});
+
+test("steps back over a new year", () => {
+	assert.equal(dayBefore("2027-01-01 07:00"), "2026-12-31");
 });

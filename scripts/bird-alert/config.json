@@ -3,5 +3,6 @@
 	"regions": ["US-NJ-021"],
 	"daysBack": 2,
 	"includeUnconfirmed": true,
-	"maxBirds": 40
+	"maxBirds": 40,
+	"maxStreak": 7
 }

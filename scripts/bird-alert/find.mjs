@@ -5,7 +5,7 @@
 //   node find.mjs [--out data.json]   live data, needs an eBird key
 import { readFile, writeFile } from "node:fs/promises";
 import { NJ_STATE_LIST } from "../../hobbies/bird-watching/nj-state-list.js";
-import { findUnseen } from "./match.mjs";
+import { addStreaks, findUnseen } from "./match.mjs";
 
 const here = (path) => new URL(path, import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(here(path), "utf8"));
@@ -38,20 +38,34 @@ async function loadBirdLog() {
 	return { lifeList, seenRows };
 }
 
+// A key saved as a network secret in Claude's cloud environment replaces this
+// placeholder on the way out. An environment variable works too.
+const ebird = (path, query) => getJson(
+	`https://api.ebird.org/v2/data/obs/${path}?${new URLSearchParams(query)}`,
+	{ "x-ebirdapitoken": process.env.EBIRD_API_KEY || "placeholder" },
+);
+
 async function loadObservations(config) {
-	// A key saved as a network secret in Claude's cloud environment replaces this
-	// placeholder on the way out. An environment variable works too.
-	const key = process.env.EBIRD_API_KEY || "placeholder";
 	const lists = [];
 	for (const region of config.regions) {
-		const query = new URLSearchParams({
+		lists.push(await ebird(`${encodeURIComponent(region)}/recent`, {
 			back: config.daysBack,
 			includeProvisional: config.includeUnconfirmed,
-		});
-		const url = `https://api.ebird.org/v2/data/obs/${encodeURIComponent(region)}/recent?${query}`;
-		lists.push(await getJson(url, { "x-ebirdapitoken": key }));
+		}));
 	}
 	return lists.flat();
+}
+
+// One place on one day. A streak is an extra, so a failure here must not stop the alert.
+async function loadPlaceDay(locId, day) {
+	try {
+		return await ebird(`${encodeURIComponent(locId)}/historic/${day.replaceAll("-", "/")}`, {
+			includeProvisional: config.includeUnconfirmed,
+		});
+	} catch (error) {
+		console.error(`Repeat sightings not checked for one place on ${day}: ${error.message}`);
+		return [];
+	}
 }
 
 const args = process.argv.slice(2);
@@ -68,11 +82,15 @@ const observations = sample
 	: await loadObservations(config);
 
 const birds = findUnseen({ stateList: NJ_STATE_LIST, lifeList, seenRows, observations });
+const history = sample ? await readJson("sample/history.json") : null;
+const placeDay = sample
+	? async (locId, day) => history.filter((o) => o.locId === locId && o.obsDt.startsWith(day))
+	: loadPlaceDay;
 const result = {
 	at: new Date().toISOString(),
 	area: config.area,
 	total: birds.length,
-	birds: birds.slice(0, config.maxBirds),
+	birds: await addStreaks(birds.slice(0, config.maxBirds), placeDay, config.maxStreak),
 };
 const json = JSON.stringify(result) + "\n"; // compact: the widget takes 16 KB at most
 if (outAt !== -1) {

@@ -82,7 +82,39 @@ export function findUnseen({ stateList, lifeList, seenRows, observations }) {
 			confirmed: o.obsValid === true,
 			url: o.subId ? `https://ebird.org/checklist/${encodeURIComponent(o.subId)}` : "",
 			obsDt: o.obsDt,
+			locId: o.locId, // these two are for addStreaks, which takes them out again
+			speciesCode: o.speciesCode,
 		}))
 		.sort((a, b) => b.obsDt.localeCompare(a.obsDt) || a.name.localeCompare(b.name))
 		.map(({ obsDt, ...bird }) => bird);
+}
+
+// "2026-01-01 09:10" -> "2025-12-31"
+export function dayBefore(obsDt) {
+	const day = new Date(`${obsDt.slice(0, 10)}T00:00:00Z`);
+	day.setUTCDate(day.getUTCDate() - 1);
+	return day.toISOString().slice(0, 10);
+}
+
+// Adds to each bird its streak: on how many days in a row, up to and including its
+// latest report, it was reported at that same place. 1 means that day only.
+// reportsOn(locId, "YYYY-MM-DD") returns that place's observations for that day.
+export async function addStreaks(birds, reportsOn, maxDays) {
+	const asked = new Map(); // several birds often share a place and a day
+	const reports = (locId, day) => {
+		const key = `${locId} ${day}`;
+		if (!asked.has(key)) asked.set(key, reportsOn(locId, day));
+		return asked.get(key);
+	};
+	return Promise.all(birds.map(async ({ locId, speciesCode, ...bird }) => {
+		let streak = 1;
+		let day = dayBefore(bird.seenAt);
+		while (locId && streak < maxDays) {
+			const there = await reports(locId, day);
+			if (!there.some((o) => o.speciesCode === speciesCode)) break;
+			streak++;
+			day = dayBefore(day);
+		}
+		return { ...bird, streak };
+	}));
 }

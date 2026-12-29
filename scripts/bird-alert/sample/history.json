@@ -1,0 +1,32 @@
+[
+	{
+		"speciesCode": "snowgoos",
+		"comName": "Snow Goose",
+		"locId": "L1",
+		"obsDt": "2026-12-27 08:00"
+	},
+	{
+		"speciesCode": "snowgoos",
+		"comName": "Snow Goose",
+		"locId": "L1",
+		"obsDt": "2026-12-26 08:00"
+	},
+	{
+		"speciesCode": "snowgoos",
+		"comName": "Snow Goose",
+		"locId": "L1",
+		"obsDt": "2026-12-24 08:00"
+	},
+	{
+		"speciesCode": "blacbellwhisduck",
+		"comName": "Black-bellied Whistling-Duck",
+		"locId": "L1",
+		"obsDt": "2026-12-26 08:00"
+	},
+	{
+		"speciesCode": "bluejay",
+		"comName": "Blue Jay",
+		"locId": "L4",
+		"obsDt": "2026-12-27 10:00"
+	}
+]

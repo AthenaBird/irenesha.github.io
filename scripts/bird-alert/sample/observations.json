@@ -1,9 +1,9 @@
 [
 	{
-		"speciesCode": "sample",
+		"speciesCode": "canagoos",
 		"comName": "Canada Goose",
 		"sciName": "Branta canadensis",
-		"locId": "L0",
+		"locId": "L1",
 		"locName": "Sample Lake",
 		"obsDt": "2026-12-28 09:10",
 		"lat": 40.27,
@@ -15,10 +15,10 @@
 		"howMany": 40
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "nortyellwarb",
 		"comName": "Northern Yellow Warbler",
 		"sciName": "Setophaga aestiva",
-		"locId": "L0",
+		"locId": "L2",
 		"locName": "Sample Marsh",
 		"obsDt": "2026-12-28 08:00",
 		"lat": 0,
@@ -30,10 +30,10 @@
 		"howMany": 1
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "woodduck",
 		"comName": "Wood Duck",
 		"sciName": "Aix sponsa",
-		"locId": "L0",
+		"locId": "L1",
 		"locName": "Sample Lake",
 		"obsDt": "2026-12-28 09:10",
 		"lat": 40.27,
@@ -45,10 +45,10 @@
 		"howMany": 2
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "snowgoos",
 		"comName": "Snow Goose",
 		"sciName": "Anser caerulescens",
-		"locId": "L0",
+		"locId": "L3",
 		"locName": "Sample Fields",
 		"obsDt": "2026-12-27 15:30",
 		"lat": 0,
@@ -60,10 +60,10 @@
 		"howMany": 300
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "snowgoos",
 		"comName": "Snow Goose",
 		"sciName": "Anser caerulescens",
-		"locId": "L0",
+		"locId": "L1",
 		"locName": "Sample Lake",
 		"obsDt": "2026-12-28 07:45",
 		"lat": 40.27,
@@ -75,10 +75,10 @@
 		"howMany": 12
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "yellrumpwarb",
 		"comName": "Yellow-rumped Warbler (Myrtle)",
 		"sciName": "Setophaga coronata coronata",
-		"locId": "L0",
+		"locId": "L4",
 		"locName": "Sample Woods",
 		"obsDt": "2026-12-28 10:05",
 		"lat": 40.34,
@@ -89,10 +89,10 @@
 		"subId": "S000000004"
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "painbunt",
 		"comName": "Painted Bunting",
 		"sciName": "Passerina ciris",
-		"locId": "L0",
+		"locId": "L5",
 		"locName": "A back garden",
 		"obsDt": "2026-12-28 11:20",
 		"lat": 40.3,
@@ -104,10 +104,10 @@
 		"howMany": 1
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "trumswan",
 		"comName": "Trumpeter Swan",
 		"sciName": "Cygnus buccinator",
-		"locId": "L0",
+		"locId": "L6",
 		"locName": "Sample Zoo",
 		"obsDt": "2026-12-28 12:00",
 		"lat": 0,
@@ -120,10 +120,10 @@
 		"exoticCategory": "X"
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "graygoos",
 		"comName": "Graylag Goose (Domestic type)",
 		"sciName": "Anser anser (Domestic type)",
-		"locId": "L0",
+		"locId": "L7",
 		"locName": "Sample Farm",
 		"obsDt": "2026-12-28 12:00",
 		"lat": 0,
@@ -135,10 +135,10 @@
 		"howMany": 3
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "ducksp.",
 		"comName": "duck sp.",
 		"sciName": "Anatidae sp.",
-		"locId": "L0",
+		"locId": "L1",
 		"locName": "Sample Lake",
 		"obsDt": "2026-12-28 09:10",
 		"lat": 40.27,
@@ -150,10 +150,10 @@
 		"howMany": 5
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "snowxrossgoos",
 		"comName": "Snow x Ross's Goose (hybrid)",
 		"sciName": "Anser caerulescens x rossii",
-		"locId": "L0",
+		"locId": "L3",
 		"locName": "Sample Fields",
 		"obsDt": "2026-12-27 15:30",
 		"lat": 0,
@@ -165,10 +165,10 @@
 		"howMany": 1
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "bluejay",
 		"comName": "Blue Jay",
 		"sciName": "Cyanocitta cristata",
-		"locId": "L0",
+		"locId": "L8",
 		"locName": "Sample River Wildlife Reserve, Trail",
 		"obsDt": "2026-12-28 10:05",
 		"lat": 40.19,
@@ -180,10 +180,10 @@
 		"howMany": 4
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "housfincfinc",
 		"comName": "House Finch/Purple Finch",
 		"sciName": "Haemorhous mexicanus/purpureus",
-		"locId": "L0",
+		"locId": "L4",
 		"locName": "Sample Woods",
 		"obsDt": "2026-12-28 10:05",
 		"lat": 40.34,
@@ -195,10 +195,10 @@
 		"howMany": 1
 	},
 	{
-		"speciesCode": "sample",
+		"speciesCode": "blacbellwhisduck",
 		"comName": "Black-bellied Whistling-Duck",
 		"sciName": "Dendrocygna autumnalis",
-		"locId": "L0",
+		"locId": "L1",
 		"locName": "Sample Lake",
 		"obsDt": "2026-12-27 14:05",
 		"lat": 40.27,

@@ -50,10 +50,15 @@ These are guesses. Change them freely.
 | `daysBack` | 2 | How recent a report must be. |
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
 | `maxBirds` | 40 | The most birds sent to the widget. |
+| `maxStreak` | 7 | How many days in a row to count at most. |
 
 The widget's map is drawn for Mercer County. If you change `regions`, ask Claude to
 redraw it. Roads, water and the county line come from the US Census Bureau
 (TIGERweb, public domain). Private places are never put on the map.
+
+A bird reported on two or more days in a row at the same place says so,
+such as "3 in a row". The count ends with its latest report. A day without a report ends
+it too, even if the bird was there and nobody reported it.
 
 Escaped and domestic birds are left out, and so are reports not identified to one species.
 
