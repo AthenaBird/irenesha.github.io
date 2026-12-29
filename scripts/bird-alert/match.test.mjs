@@ -43,7 +43,7 @@ test("keeps the most recent report of a species", () => {
 test("flags unconfirmed reports and hides private places", () => {
 	const [[, place, , confirmed]] = at("Painted Bunting");
 	assert.equal(confirmed, 0);
-	assert.deepEqual(places[place], ["Private place", null, null]);
+	assert.deepEqual(places[place], ["Private place", null, null, 1]);
 	assert.equal(at("Blue Jay")[0][3], 1);
 });
 
@@ -57,13 +57,25 @@ test("keeps the latest report inside each circle", () => {
 	const far = { ...jay, lat: 40.5, lng: -74.5, locId: "L99", locName: "Far Woods", obsDt: "2026-12-28 16:00" };
 	const tooFar = { ...jay, lat: 41.3, lng: -74.5, locId: "L98", locName: "Farther Woods", obsDt: "2026-12-28 17:00" };
 	const wide = find([10, 20, 50], 40, [jay, far, tooFar]);
-	assert.deepEqual(wide.totals, { unseen: [1, 1, 1], seen: [0, 0, 0] });
+	assert.deepEqual(wide.totals.all, { unseen: [1, 1, 1], noPhoto: [1, 1, 1] });
 	assert.deepEqual(pack(wide.reports).birds[0].reports.map(([miles, , time]) => [miles, time]), [
 		[19, "2026-12-28 16:00"],
 		[7, "2026-12-28 10:05"],
 	]);
-	assert.deepEqual(find([10], 2).totals.unseen, [5]); // the count is whole when the list is cut
-	assert.equal(names(find([10], 2).reports, false).length, 2);
+	assert.deepEqual(find([10], 2).totals.all.unseen, [5]); // the count is whole when the list is cut
+});
+
+test("keeps the latest public report beside a later private one", () => {
+	const jay = observations.find((o) => o.comName === "Blue Jay");
+	const garden = { ...jay, locationPrivate: true, locId: "L97", locName: "A garden", obsDt: "2026-12-28 18:00" };
+	const both = find([10], 40, [jay, garden]);
+	assert.deepEqual(pack(both.reports).birds[0].reports.map(([, , time]) => time), ["2026-12-28 18:00", "2026-12-28 10:05"]);
+	const only = find([10], 40, [garden]);
+	assert.deepEqual(only.totals, { public: { unseen: [0], noPhoto: [0] }, all: { unseen: [1], noPhoto: [1] } });
+});
+
+test("counts seen birds in the list without a photo, not in the unseen one", () => {
+	assert.deepEqual(find([10]).totals.public, { unseen: [4], noPhoto: [5] });
 });
 
 test("shortens place names", () => {

@@ -50,7 +50,7 @@ export function shortPlace(name, length = PLACE_LENGTH) {
 
 // A private place gets no name and no position, so it never shows on the map.
 function whereOf(obs) {
-	if (obs.locationPrivate) return { place: "Private place", lat: null, lng: null };
+	if (obs.locationPrivate) return { place: "Private place", lat: null, lng: null, hidden: 1 };
 	const mapped = Number.isFinite(obs.lat) && Number.isFinite(obs.lng);
 	return {
 		place: shortPlace(obs.locName),
@@ -87,38 +87,42 @@ export function milesBetween(a, b) {
 	return 2 * EARTH_MILES * Math.asin(Math.sqrt(h));
 }
 
-// What the widget needs to show any circle: for each species, its latest report inside
-// each circle. A species has more than one report when its latest one is farther out than
-// an earlier one. `limit` is the most birds in each circle, for each of the two lists.
+// What the widget needs to show any circle, with or without private places: for each
+// species, its latest report in each case. So a species can have more than one report,
+// such as an older one close by. `limit` is the most birds in each list, newest first.
+// The two lists are birds not seen yet, and all birds without a photo, seen or not.
 export function reportsByRadius({ center, radii, limit, observations, ...log }) {
 	// Rounded up, so a report never slips inside a smaller circle.
 	const milesOf = new Map(observations.map((o) => [o, Math.ceil(milesBetween(center, o))]));
-	const totals = { unseen: [], seen: [] };
+	const totals = {};
 	const reports = new Map();
-	for (const radius of radii) {
-		const near = observations.filter((o) => milesOf.get(o) <= radius);
-		const found = [...findWithoutPhoto({ ...log, observations: near })]
-			.sort(([a, x], [b, y]) => y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
-		for (const seen of [false, true]) {
-			const list = found.filter(([, f]) => f.seen === seen);
-			totals[seen ? "seen" : "unseen"].push(list.length);
-			for (const [name, { obs }] of list.slice(0, limit)) reports.set(obs, { name, seen, obs, miles: milesOf.get(obs) });
+	for (const [places, isShown] of [["public", (o) => !o.locationPrivate], ["all", () => true]]) {
+		totals[places] = { unseen: [], noPhoto: [] };
+		for (const radius of radii) {
+			const near = observations.filter((o) => isShown(o) && milesOf.get(o) <= radius);
+			const noPhoto = [...findWithoutPhoto({ ...log, observations: near })]
+				.sort(([a, x], [b, y]) => y.obs.obsDt.localeCompare(x.obs.obsDt) || a.localeCompare(b));
+			const lists = { unseen: noPhoto.filter(([, f]) => !f.seen), noPhoto };
+			for (const [list, birds] of Object.entries(lists)) {
+				totals[places][list].push(birds.length);
+				for (const [name, { obs, seen }] of birds.slice(0, limit)) reports.set(obs, { name, seen, obs, miles: milesOf.get(obs) });
+			}
 		}
 	}
 	return { totals, reports: [...reports.values()] };
 }
 
 // Packs the reports small, because the widget takes 16 KB at most:
-// places: [name, lat, lng], and birds: { name, seen, reports: [[miles, index of the place,
+// places: [name, lat, lng], with a 1 after a private one, and birds: { name, seen, reports: [[miles, index of the place,
 // time, confirmed, days in a row, checklist]] } with the newest report first.
 export function pack(reports) {
 	const places = [];
 	const indexOf = new Map();
 	const birds = new Map();
 	for (const { name, seen, obs, miles, streak } of [...reports].sort((a, b) => b.obs.obsDt.localeCompare(a.obs.obsDt) || a.name.localeCompare(b.name))) {
-		const { place, lat, lng } = whereOf(obs);
+		const { place, lat, lng, hidden } = whereOf(obs);
 		const key = `${place} ${lat} ${lng}`;
-		if (!indexOf.has(key)) indexOf.set(key, places.push([place, lat, lng]) - 1);
+		if (!indexOf.has(key)) indexOf.set(key, places.push([place, lat, lng, ...(hidden ? [1] : [])]) - 1);
 		if (!birds.has(name)) birds.set(name, { name, seen, reports: [] });
 		birds.get(name).reports.push([
 			miles,

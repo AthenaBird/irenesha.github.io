@@ -8,10 +8,16 @@ and that Irene has not seen yet, or has seen but not photographed. A widget in t
    bird log in Supabase, and recent reports from the eBird API.
 3. The task publishes the result to the private widget, and the iPhone picks it up.
 
-The widget has two buttons. One takes the search distance from 10 to 20 to 50 miles.
-The other changes between birds not seen yet and birds seen but not photographed, by
-the same rules as the website: `life_list` means photographed, and `seen_species`
-means seen without a photo. If the bird log or eBird can't be read, the script
+At the top of the widget:
+
+- **Distance:** takes the search from 10 to 20 to 50 miles around Princeton.
+- **House:** shows private places too. They are off at first, and never on the map.
+- **Slider:** binoculars for birds not seen yet, camera for all birds without a photo,
+  seen or not. The rules are the website's: `life_list` means photographed, and
+  `seen_species` means seen without a photo.
+
+The color of a dot is the distance from Princeton, from red for the
+closest bird in the list to violet for the farthest. If the bird log or eBird can't be read, the script
 stops with an error and the widget keeps its last list.
 
 ## Why a scheduled Claude task
@@ -48,15 +54,15 @@ These are guesses. Change them freely.
 | Setting | Value | Meaning |
 | --- | --- | --- |
 | `region` | `US-NJ` | The eBird region to search. Reports outside New Jersey are left out at every distance. |
-| `center` | 40.28, -74.70 | Where the distance is measured from: the middle of Mercer County. |
+| `center` | 40.349, -74.659 | Where the distance is measured from: Princeton. |
 | `radii` | 10, 20, 50 | The distances in miles. The widget's button has the same three (`RADII` in `widget/widget.js`). |
-| `area` | Mercer County | The name shown on the widget when there is no bird. |
+| `area` | Princeton | The name shown on the widget when there is no bird. |
 | `daysBack` | 2 | How recent a report must be. |
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
 | `maxBirds` | 40 | The most birds in each list at each distance, newest first. The count on the widget is of all. |
 | `maxStreak` | 7 | How many days in a row to count at most. |
 
-The widget's map is drawn for about 50 miles around Mercer County. If you move `center`
+The widget's map is drawn for about 50 miles around Princeton. If you move `center`
 far, ask Claude to redraw it. Roads, water and the county line come from the US Census Bureau
 (TIGERweb, public domain), and the coast from its data in the `us-atlas` package. Private places are never put on the map.
 

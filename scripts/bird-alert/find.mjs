@@ -117,7 +117,7 @@ const { totals } = found;
 const json = write(found);
 if (outAt !== -1) {
 	await writeFile(args[outAt + 1], json);
-	console.log(radii.map((r, i) => `${r} miles: ${totals.unseen[i]} unseen, ${totals.seen[i]} seen without a photo.`).join("\n"));
+	console.log(radii.map((r, i) => `${r} miles: ${totals.public.unseen[i]} unseen, ${totals.public.noPhoto[i]} without a photo; with private places ${totals.all.unseen[i]} and ${totals.all.noPhoto[i]}.`).join("\n"));
 } else {
 	process.stdout.write(json);
 }

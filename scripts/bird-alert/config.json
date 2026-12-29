@@ -1,7 +1,7 @@
 {
-	"area": "Mercer County",
+	"area": "Princeton",
 	"region": "US-NJ",
-	"center": { "lat": 40.28, "lng": -74.7 },
+	"center": { "lat": 40.349, "lng": -74.659 },
 	"radii": [10, 20, 50],
 	"daysBack": 2,
 	"includeUnconfirmed": true,
