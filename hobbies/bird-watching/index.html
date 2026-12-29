@@ -472,6 +472,13 @@
 				});
 			}
 
+			// Logged places that are someone's home: show the town instead. This only
+			// changes what the page displays; the database still has the real name.
+			const PRIVATE_PLACE = /^\s*home\s*$|\bapts\b/i;
+			function publicPlaceName(name) {
+				return PRIVATE_PLACE.test(name) ? "Princeton, NJ" : name;
+			}
+
 			function showLightboxPhoto(index) {
 				const photo = currentPhotos[index];
 				if (!photo) return;
@@ -481,7 +488,7 @@
 				lightboxImg.alt = photo.species_common_name;
 				lightboxCaption.textContent =
 					photo.date_observed && photo.location_name
-						? `Photo taken on ${formatDate(photo.date_observed)} at ${photo.location_name}`
+						? `Photo taken on ${formatDate(photo.date_observed)} at ${publicPlaceName(photo.location_name)}`
 						: "";
 
 				const hasMultiple = currentPhotos.length > 1;
