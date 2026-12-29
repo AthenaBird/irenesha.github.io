@@ -108,21 +108,21 @@ widget = {
       const base = { ...root, spacing: 0, align: "leading", padding: { horizontal: 4, bottom: 4 } };
       if (!list.length) { const [big] = emptyWords(ctx); return VStack({ ...base, padding: 4 }, Icon("bird", { font: 48, style: "fill", color: "accent", accentable: true }), Spacer({ minLength: 0 }), old ? age(ctx, 13) : second(ctx.state.area || "New Jersey", 13, { minScale: 0.8, ...LEFT }), t(big, 17, "bold", { minScale: 0.8, padding: { top: 4 }, ...LEFT })); }
       return VStack(base, List({ id: "birds", spacing: 0 }, Header({ height: 32 }, t(total(ctx), 15, "semibold", { minScale: 0.8, ...LEFT })),
-        list.map(b => VStack({ align: "leading", spacing: 4, height: H - 68, ...LEFT, frameAlign: "topLeading" }, link(b, t(b.name, 15, "semibold", { lineLimit: 2, minScale: 0.8, ...LEFT, minHeight: 32, frameAlign: "topLeading" })),
-          HStack({ spacing: 6, maxWidth: "infinity" }, dot(colorOf(b), 10), second(b.place || "New Jersey", 13, { minScale: 0.75, ...LEFT })), Spacer({ minLength: 0 }),
-          second(old ? "Old list" : ago(b, ctx) + (b.confirmed ? ", eBird" : ", eBird ?"), 13, { minScale: 0.8, ...LEFT })))));
+        list.map(b => link(b, VStack({ align: "leading", spacing: 2, height: (H - 68) / 2, ...LEFT }, t(b.name, 11, "semibold", { minScale: 0.6, ...LEFT }),
+          HStack({ spacing: 5, maxWidth: "infinity" }, dot(colorOf(b), 8), second(b.place || "New Jersey", 11, { minScale: 0.8, ...LEFT })),
+          second(old ? "Old list" : ago(b, ctx) + (b.confirmed ? ", eBird" : ", eBird ?"), 11, { minScale: 0.8, ...LEFT }))))));
     }
     const mapWidth = Math.round(W / 3), page = (...kids) => HStack({ ...root, fullBleed: true, padding: 0, spacing: 0, align: "top" }, map(ctx, mapWidth, H, medium ? 14 : 18),
       VStack({ align: "leading", spacing: 0, ...FULL, padding: { top: 16, bottom: 20, leading: 12, trailing: 16 } }, kids));
     if (!list.length) { const [big, note] = emptyWords(ctx);
       return page(Icon("bird", { font: 48, style: "fill", color: "accent", accentable: true }), Spacer({ minLength: 0 }), old ? age(ctx, 13) : second(ctx.state.area || "New Jersey", 13, { minScale: 0.8, ...LEFT }),
         t(big, medium ? 20 : 28, "bold", { minScale: 0.7, padding: { top: 4 }, ...LEFT }), second(note, 13, { minScale: 0.8, padding: { top: 4 }, ...LEFT })); }
-    const rows = medium ? 2 : xl ? 7 : 4, high = (H - 68) / rows;
-    const z = wide ? 17 : 13, name = b => [t(b.name, z, "semibold", { minScale: 0.75, layoutPriority: 1 }), mark(b, z), Spacer({ minLength: 0 })], where = b => b.place || "New Jersey";
-    const line = (words) => second(words, z, { minScale: 0.8, ...LEFT }), spot = b => Circle({ fill: colorOf(b), width: 10, height: 10 });
-    const row = b => link(b, VStack({ align: "leading", spacing: 4, height: high, ...LEFT }, HStack({ spacing: 6, maxWidth: "infinity" }, spot(b), name(b)),
-      medium || wide ? line(ago(b, ctx) + ", " + where(b)) : [line(where(b)), line(ago(b, ctx))]));
-    return page(List({ id: "birds", spacing: 0 }, Header({ height: 32 }, old ? Text({ date: ctx.state.at, style: "relative", font: 15, color: SOFT, lineLimit: 1, minScale: 0.7, ...LEFT }) : t(total(ctx), medium ? 15 : 17, "semibold", { minScale: 0.7, ...LEFT })), list.map(row)));
+    const rows = medium ? 3 : xl ? 12 : wide ? 6 : 8, head = medium ? 28 : 32, high = (H - 36 - head) / rows;
+    const z = wide ? 15 : 11, name = b => [t(b.name, z, "semibold", { minScale: 0.75, layoutPriority: 1 }), mark(b, z), Spacer({ minLength: 0 })], where = b => b.place || "New Jersey";
+    const line = (words) => second(words, z, { minScale: 0.8, ...LEFT }), spot = b => Circle({ fill: colorOf(b), width: 8, height: 8 });
+    const row = b => link(b, VStack({ align: "leading", spacing: 2, height: high, ...LEFT }, HStack({ spacing: 5, maxWidth: "infinity" }, spot(b), name(b)),
+      line(ago(b, ctx) + ", " + where(b))));
+    return page(List({ id: "birds", spacing: 0 }, Header({ height: head }, old ? Text({ date: ctx.state.at, style: "relative", font: 15, color: SOFT, lineLimit: 1, minScale: 0.7, ...LEFT }) : t(total(ctx), medium ? 15 : 17, "semibold", { minScale: 0.7, ...LEFT })), list.map(row)));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {

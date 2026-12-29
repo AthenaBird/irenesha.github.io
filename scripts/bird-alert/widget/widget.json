@@ -1,8 +1,8 @@
 {
- "skill": "f578aba9.0ad2dc89",
+ "skill": "f578aba9.808bfc94",
  "harness": "1.1",
  "name": "Unseen Birds",
- "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude. Show a map on the left third with color dots where the hotspots are, and label the text results with a dot of that color too. Use a natural color palette. In the text also say how many days ago the sighting was.",
+ "prompt": "A daily alert that compares recent nearby eBird reports with the New Jersey species I have not seen yet. I want the alerts to be shown in a widget in Claude. Use a small font for the bird listings to fit more. Show a map on the left third with color dots where the hotspots are, and label the text results with a dot of that color too. Use a natural color palette. In the text also say how many days ago the sighting was.",
  "look": {
   "level": 3,
   "style": "Field map",
