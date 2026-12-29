@@ -1,6 +1,6 @@
 # Unseen bird alert
 
-Once a day, this finds New Jersey birds that were recently reported on eBird
+Every 6 hours, this finds New Jersey birds that were recently reported on eBird
 and that Irene has not seen yet, or has seen but not photographed. A widget in the Claude app for iPhone shows them.
 
 1. A scheduled Claude task runs `find.mjs`.
@@ -17,7 +17,7 @@ At the top of the widget:
   `seen_species` means seen without a photo.
 
 The color of a dot is the distance from Princeton, from red for the
-closest bird in the list to violet for the farthest. If the bird log or eBird can't be read, the script
+closest bird in the list to violet for the farthest. The list has the same order. If the bird log or eBird can't be read, the script
 stops with an error and the widget keeps its last list.
 
 ## Why a scheduled Claude task
@@ -44,7 +44,7 @@ node --test scripts/bird-alert/match.test.mjs
    key in this repository or in a chat.
 3. In the same settings, allow `api.ebird.org` and `nojlkerunjeddcffuvbs.supabase.co`.
 4. Merge this folder to `main`, because the task runs the copy there.
-5. Ask Claude to publish the widget and create the daily task (`widget/`), then add
+5. Ask Claude to publish the widget and create the scheduled task (`widget/`), then add
    the widget from the Claude app. It needs iOS 26.4 or later.
 
 ## Choices in `config.json`
@@ -59,19 +59,20 @@ These are guesses. Change them freely.
 | `area` | Princeton | The name shown on the widget when there is no bird. |
 | `daysBack` | 2 | How recent a report must be. |
 | `includeUnconfirmed` | true | Rare birds start out unconfirmed. The widget marks them with "?" or "unconfirmed". |
-| `maxBirds` | 40 | The most birds in each list at each distance, newest first. The count on the widget is of all. |
-| `maxStreak` | 7 | How many days in a row to count at most. |
+| `maxBirds` | 40 | The most birds in each list at each distance, closest first. The count on the widget is of all. |
+| `repeatDays` | 3 | How many days to count repeat reports in. |
 
 The widget's map is drawn for about 50 miles around Princeton. If you move `center`
 far, ask Claude to redraw it. Roads, water and the county line come from the US Census Bureau
 (TIGERweb, public domain), and the coast from its data in the `us-atlas` package. Private places are never put on the map.
 
-A bird reported on two or more days in a row at the same place says so,
-such as "3 in a row". The count ends with its latest report. A day without a report ends
-it too, even if the bird was there and nobody reported it.
+A bird reported at the same place on more than one of the 3 days up to its latest report
+gets a 🔁 with the number of days, such as "🔁 2". eBird's lists have each bird once for a
+place and a day, so this counts days, not checklists.
 
-eBird refuses quick bursts of requests, so the script asks slowly, one species at a time.
-A run takes about a minute.
+eBird allows 500 requests an hour, so the script asks slowly, one species at a time, and
+stops counting repeats at 400. A run takes about a minute. Several runs in one hour can
+reach the limit.
 
 Escaped and domestic birds are left out, and so are reports not identified to one species.
 

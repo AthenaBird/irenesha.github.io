@@ -47,21 +47,23 @@ const LAND = P("#E3E3CC", "#2E372B"), MOSS = P("#BFCE9F", "#4C6040"), RIVER_BLUE
 const SCALE = [P("#C62F2B", "#F0706A"), P("#D9772B", "#F3A466"), P("#C9A227", "#EBCB5C"), P("#4E8F3A", "#94CF7E"), P("#2C8C84", "#7FD6CC"), P("#2F6690", "#82B9E6"), P("#6A4C93", "#BFA4E8")];
 const between = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 const colorAt = share => { const x = Math.min(Math.max(share, 0), 1) * (SCALE.length - 1), i = Math.min(Math.floor(x), SCALE.length - 2), [a, b] = [SCALE[i], SCALE[i + 1]]; return P(between(a.light, b.light, x - i), between(a.dark, b.dark, x - i)); };
-const COUNT = P("#F4CE5A", "#F4CE5A"), COUNT_INK = P("#2C3527", "#2C3527");
+// The strip under the map, with the count in a lighter green.
+const BAND = P("#2F6B3C", "#33553B"), BAND_INK = P("#FFFFFF", "#F2F7EC"), COUNT = P("#CDEBB5", "#BFE3A6"), COUNT_INK = P("#1F3A26", "#1F3A26"), STRIP = 36;
 const { t, second, root } = system({ ground: GROUND, well: LAND, ink: INK, gray: SOFT, accent: P("#2F6B3C", "#9AD69B") }), PINE = P("#2F6B3C", "#9AD69B");
-const OLD = 2 * DAY + 3600000, LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
+const OLD = 13 * 3600000, // two refreshes missed
+  LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
 const NJ = "America/New_York", MOST = 40, KEEP = 160, RADII = [10, 20, 50];
 const text = v => (typeof v === "string" ? v.trim() : ""), degree = v => (typeof v === "number" && isFinite(v) ? v : null);
 const radiusOf = ctx => RADII.includes(ctx.state.radius) ? ctx.state.radius : RADII[0];
-// Of each bird in the chosen list, the latest report inside the circle, newest first.
+// Of each bird in the chosen list, the latest report inside the circle, closest to Princeton first.
 const inside = ctx => { const out = []; for (const b of ctx.state.birds) { if (b.seen && !ctx.state.photo) continue;
     const near = b.reports.find(([miles, at]) => miles !== null && miles <= radiusOf(ctx) && (ctx.state.home || !ctx.state.places[at]?.[3])); if (!near) continue;
-    const [miles, at, seenAt, confirmed, streak, list] = near, [place, lat, lng] = ctx.state.places[at] || ["", null, null];
-    out.push({ name: b.name, place, lat, lng, miles, seenAt, confirmed: confirmed === 1, streak, url: /^S[0-9]+$/.test(list) ? "https://ebird.org/checklist/" + list : "" }); }
-  return out.sort((a, b) => (a.seenAt < b.seenAt ? 1 : a.seenAt > b.seenAt ? -1 : 0)).slice(0, MOST); };
+    const [miles, at, seenAt, confirmed, days, list] = near, [place, lat, lng] = ctx.state.places[at] || ["", null, null];
+    out.push({ name: b.name, place, lat, lng, miles, seenAt, confirmed: confirmed === 1, days, url: /^S[0-9]+$/.test(list) ? "https://ebird.org/checklist/" + list : "" }); }
+  return out.sort((a, b) => a.miles - b.miles || (a.seenAt < b.seenAt ? 1 : a.seenAt > b.seenAt ? -1 : 0)).slice(0, MOST); };
 const birdsOf = ctx => { const all = inside(ctx), list = settingsOf(ctx).option === "Confirmed only" ? all.filter(b => b.confirmed) : all, far = list.map(b => b.miles), near = Math.min(...far), most = Math.max(...far);
   return list.map(b => ({ ...b, color: colorAt(most > near ? (b.miles - near) / (most - near) : 0) })); };
-// More birds can be found than the list holds: the count is of all, the list has the newest.
+// More birds can be found than the list holds: the count is of all, the list has the closest.
 const total = ctx => { const n = birdsOf(ctx).length, all = ctx.state.totals[ctx.state.home ? "all" : "public"]?.[ctx.state.photo ? "noPhoto" : "unseen"]?.[RADII.indexOf(radiusOf(ctx))]; return String(n === MOST && all > n && settingsOf(ctx).option !== "Confirmed only" ? all : n); };
 const totalWords = ctx => total(ctx) + (total(ctx) === "1" ? " bird" : " birds") + (ctx.state.photo ? " to photograph" : " to see");
 const isOld = ctx => ctx.state.at > 0 && ctx.now - ctx.state.at >= OLD;
@@ -91,8 +93,8 @@ const map = (ctx, w, h, size) => {
   const spots = [...spotsOf(ctx).values()].map(s => ({ color: s.color, x: (s.lng + 74.7) * 849, y: (s.lat - 40.3) * 1112 }));   // tenths of a km, as in the lines above
   const xs = spots.length ? spots.map(s => s.x) : [0], ys = spots.length ? spots.map(s => s.y) : [-20];
   const mid = v => (Math.min(...v) + Math.max(...v)) / 2, span = v => Math.max(...v) - Math.min(...v), cx = mid(xs), cy = mid(ys);
-  // The buttons have the top, the count and the source the bottom, so the dots are centered between them.
-  const TOP = 42, BOTTOM = isOld(ctx) ? 60 : 38, middle = (TOP + (h - TOP - BOTTOM) / 2) / h;
+  // The buttons have the top, so the dots are centered in what is below them.
+  const TOP = 42, BOTTOM = isOld(ctx) ? 24 : 4, middle = (TOP + (h - TOP - BOTTOM) / 2) / h;
   // Wide enough for every dot with room around it, and never closer than 22 km across.
   const wide = Math.max(220, span(xs) / 0.72, span(ys) / 0.84 * w / (h - TOP - BOTTOM)), high = wide * h / w, far = wide > 600;
   const at = ([x, y]) => [0.5 + (x - cx) / wide, middle - (y - cy) / high], lines = all => packs(all.map(l => cutLine(pairs(l).map(at)))), areas = all => packs(all.map(l => cutArea(pairs(l).map(at))));
@@ -114,7 +116,6 @@ const map = (ctx, w, h, size) => {
   return ZStack({ align: "topLeading", width: w, height: h, background: LAND, label: "Map of the hotspots" },
     areas(SEA).map(path({ fill: RIVER_BLUE })), areas(COUNTY).map(path({ fill: MOSS })), areas(WATER).map(path({ fill: RIVER_BLUE })), far ? null : lines(STREAMS).map(path({ stroke: RIVER_BLUE, lineWidth: 1 })),
     far ? null : lines(ROADS).map(path({ stroke: ROAD, lineWidth: 1 })), lines(far ? FAR_ROADS : HIGHWAYS).map(path({ stroke: HIGHWAY, lineWidth: far ? 1.5 : 2 })), routes, towns,
-    t("eBird", 13, "regular", { background: GROUND, cornerRadius: 6, padding: { horizontal: 4, vertical: 3 }, offset: { x: w - 55, y: h - 33 } }),
     spots.map(s => { const [x, y] = at([s.x, s.y]); return Circle({ fill: s.color, width: size, height: size, border: { color: GROUND, width: 2 }, clip: "circle", offset: { x: x * w - size / 2, y: y * h - size / 2 } }); }));
 };
 
@@ -131,7 +132,7 @@ widget = {
     ctx.state.totals = d && d.totals && typeof d.totals === "object" ? d.totals : {};
     ctx.state.places = (d && Array.isArray(d.places) ? d.places : []).map(p => Array.isArray(p) ? [text(p[0]), degree(p[1]), degree(p[2]), p[3] === 1] : ["", null, null, false]);
     ctx.state.birds = (d && Array.isArray(d.birds) ? d.birds : []).filter(b => b && text(b.name)).slice(0, KEEP).map(b => ({ name: text(b.name), seen: b.seen === true,
-      reports: (Array.isArray(b.reports) ? b.reports : []).filter(Array.isArray).slice(0, 2 * RADII.length).map(([miles, place, at, confirmed, streak, list]) => [degree(miles), degree(place) ?? -1, text(at), confirmed === 1 ? 1 : 0, Number.isInteger(streak) ? streak : 1, text(list)]) }));
+      reports: (Array.isArray(b.reports) ? b.reports : []).filter(Array.isArray).slice(0, 2 * RADII.length).map(([miles, place, at, confirmed, days, list]) => [degree(miles), degree(place) ?? -1, text(at), confirmed === 1 ? 1 : 0, Number.isInteger(days) ? days : 1, text(list)]) }));
   },
   actions: { nextRadius(ctx) { ctx.state.radius = RADII[(RADII.indexOf(radiusOf(ctx)) + 1) % RADII.length]; }, nextList(ctx) { ctx.state.photo = !ctx.state.photo; }, togglePrivate(ctx) { ctx.state.home = !ctx.state.home; } },
   leftOut: { small: ["togglePrivate"] },
@@ -148,8 +149,8 @@ widget = {
     const link = (b, node) => b.url ? Link(b.url, node) : node;
     // A question mark after the name: eBird's reviewers have not confirmed the report yet.
     const mark = (b, z) => b.confirmed ? null : t("?", z, "bold", { label: "Unconfirmed", fixedSize: true });
-    // Reported on this many days in a row at the same place.
-    const again = b => b.streak > 1 ? b.streak + " in a row" : "";
+    // Reported at the same place on this many of the 3 days up to the latest report.
+    const again = b => b.days > 1 ? "🔁 " + Math.min(b.days, 3) : "";
     // Buttons: the next distance, private places on or off, and the other list: birds not seen yet, or all without a photo. Each list starts at page 1.
     const miles = radiusOf(ctx), photo = ctx.state.photo === true, home = ctx.state.home === true, id = (photo ? "photo" : "birds") + (home ? "home" : "") + miles;
     // The iPhone animates each change. This makes a change of the distance take no time.
@@ -168,9 +169,10 @@ widget = {
     }
     const house = Button({ action: "togglePrivate", style: "plain", label: home ? "Private places shown" : "Private places hidden", width: 32, height: 32, offset: { x: 71, y: 10 } },
       Icon("house", { font: 17, style: home ? "fill" : "bold", color: home ? GROUND : INK, background: home ? PINE : GROUND, clip: "circle", width: 26, height: 26 }));
-    const mapWidth = Math.round(W / 3), page = (...kids) => HStack({ ...root, ...still, fullBleed: true, padding: 0, spacing: 0, align: "top" }, ZStack({ align: "topLeading", width: mapWidth, height: H }, map(ctx, mapWidth, H, 14), reach(miles + " mi", 52, { offset: { x: 11, y: 10 } }), house,
-      t(total(ctx), 17, "bold", { color: COUNT_INK, background: COUNT, clip: "capsule", width: Math.max(34, total(ctx).length * 11 + 16), height: 26, textAlign: "center", offset: { x: 11, y: H - 36 } }),
-      old ? t("Old list", 11, "semibold", { background: GROUND, cornerRadius: 4, width: 54, height: 17, textAlign: "center", offset: { x: 11, y: H - 57 } }) : null),
+    const mapWidth = Math.round(W / 3), page = (...kids) => HStack({ ...root, ...still, fullBleed: true, padding: 0, spacing: 0, align: "top" }, VStack({ spacing: 0, width: mapWidth, height: H }, ZStack({ align: "topLeading", width: mapWidth, height: H - STRIP }, map(ctx, mapWidth, H - STRIP, 14), reach(miles + " mi", 52, { offset: { x: 11, y: 10 } }), house,
+      old ? t("Old list", 11, "semibold", { background: GROUND, cornerRadius: 4, width: 54, height: 17, textAlign: "center", offset: { x: 11, y: H - STRIP - 21 } }) : null),
+      HStack({ spacing: 0, width: mapWidth, height: STRIP, background: BAND, padding: { leading: 14, trailing: 12 } },
+        t(total(ctx), 17, "bold", { color: COUNT_INK, background: COUNT, clip: "capsule", width: Math.max(34, total(ctx).length * 11 + 14), height: 24, textAlign: "center" }), Spacer({ minLength: 0 }), t("eBird", 13, "semibold", { color: BAND_INK }))),
       VStack({ align: "leading", spacing: 0, ...FULL, padding: { top: medium ? 12 : 16, bottom: medium ? 16 : 20, leading: 12, trailing: 16 } }, kids));
     const half = (name, on) => Icon(name, { font: 17, style: "fill", color: on ? GROUND : SOFT, background: on ? PINE : "clear", clip: "capsule", width: 36, height: 24 });
     const pick = other(80, HStack({ spacing: 0, width: 80, height: 28, background: LAND, clip: "capsule" }, half("binoculars", !photo), half("camera", photo)));
