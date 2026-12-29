@@ -1,0 +1,72 @@
+// Pure matching logic, with no network access, so it can be tested on samples.
+
+// Must match normName() in hobbies/bird-watching/index.html.
+export function normName(str) {
+	return (str || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/[^a-z\/]/g, "");
+}
+
+// Names of the NJ species Irene has seen, by the same rules as the website:
+// anything in life_list (photographed), plus seen_species (seen, no photo).
+export function seenSpecies(stateList, lifeList, seenRows) {
+	const logged = new Set();
+	for (const b of lifeList) {
+		logged.add(normName(b.species_common_name));
+		if (b.species_scientific_name) logged.add(normName(b.species_scientific_name));
+	}
+	const seen = new Set(seenRows.map((r) => r.species_name));
+	for (const { species } of stateList) {
+		for (const sp of species) if (sp.keys.some((k) => logged.has(k))) seen.add(sp.name);
+	}
+	return seen;
+}
+
+// Domestic birds and escapees share names with wild species but don't count.
+function isCountable(obs) {
+	return obs.exoticCategory !== "X" && !/\(.*domestic.*\)/i.test(obs.comName || "");
+}
+
+// A place name short enough for one line of the widget, cut between words.
+// "Lake Park--North Trail, Mercer, New Jersey, US (40.2, -74.6)" loses its
+// county, state and coordinates; the checklist link still shows them.
+const PLACE_LENGTH = 36;
+export function shortPlace(name) {
+	const place = (name || "")
+		.replace(/\(?-?\d+\.\d+, ?-?\d+\.\d+\)?/g, "")
+		.replace(/(, [^,]+)?, (New Jersey|NJ)(,? (US|United States))?\b.*$/i, "")
+		.replace(/\s*--\s*/g, ", ")
+		.trim();
+	if (place.length <= PLACE_LENGTH) return place;
+	const cut = place.slice(0, PLACE_LENGTH + 1);
+	return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : PLACE_LENGTH).replace(/[\s,(&-]+$/, "");
+}
+
+// The unseen NJ species among eBird observations: one entry per species, at
+// its most recent report, newest first.
+export function findUnseen({ stateList, lifeList, seenRows, observations }) {
+	const seen = seenSpecies(stateList, lifeList, seenRows);
+	const byKey = new Map();
+	for (const { species } of stateList) {
+		for (const sp of species) for (const k of sp.keys) byKey.set(k, sp);
+	}
+	const found = new Map();
+	for (const obs of observations) {
+		if (!isCountable(obs)) continue;
+		const sp = byKey.get(normName(obs.comName)) || byKey.get(normName(obs.sciName));
+		if (!sp || seen.has(sp.name)) continue;
+		const best = found.get(sp.name);
+		if (best && best.obsDt >= obs.obsDt) continue;
+		found.set(sp.name, obs);
+	}
+	return [...found]
+		.map(([name, o]) => ({
+			name,
+			place: o.locationPrivate ? "Private place" : shortPlace(o.locName),
+			seenAt: o.obsDt, // local New Jersey time, "YYYY-MM-DD HH:MM"
+			count: o.howMany ?? 0, // 0: present, not counted
+			confirmed: o.obsReviewed === true && o.obsValid === true,
+			url: o.subId ? `https://ebird.org/checklist/${encodeURIComponent(o.subId)}` : "",
+			obsDt: o.obsDt,
+		}))
+		.sort((a, b) => b.obsDt.localeCompare(a.obsDt) || a.name.localeCompare(b.name))
+		.map(({ obsDt, ...bird }) => bird);
+}
