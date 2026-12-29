@@ -30,8 +30,10 @@ node --test scripts/bird-alert/match.test.mjs
 ## Setup
 
 1. Request a free key at https://ebird.org/api/keygen.
-2. In the Claude project's cloud environment, add an environment variable named
-   `EBIRD_API_KEY`. Never put the key in this repository or in a chat.
+2. In the Claude project's cloud environment, save the key under **Network secrets**
+   for the host `api.ebird.org`, in the header `x-ebirdapitoken`. If that section is
+   missing, add an environment variable named `EBIRD_API_KEY` instead. Never put the
+   key in this repository or in a chat.
 3. In the same settings, allow `api.ebird.org` and `nojlkerunjeddcffuvbs.supabase.co`.
 4. Merge this folder to `main`, because the task runs the copy there.
 5. Ask Claude to publish the widget and create the daily task (`widget/`), then add

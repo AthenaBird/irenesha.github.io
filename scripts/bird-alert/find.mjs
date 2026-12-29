@@ -2,7 +2,7 @@
 // and writes them as the JSON that the Claude widget shows. See README.md.
 //
 //   node find.mjs --sample            made-up data, no network or key
-//   node find.mjs [--out data.json]   live data, needs EBIRD_API_KEY
+//   node find.mjs [--out data.json]   live data, needs an eBird key
 import { readFile, writeFile } from "node:fs/promises";
 import { NJ_STATE_LIST } from "../../hobbies/bird-watching/nj-state-list.js";
 import { findUnseen } from "./match.mjs";
@@ -12,6 +12,9 @@ const readJson = async (path) => JSON.parse(await readFile(here(path), "utf8"));
 
 async function getJson(url, headers) {
 	const res = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
+	if (res.status === 403 && url.startsWith("https://api.ebird.org/")) {
+		throw new Error("eBird refused the request (403). Check that the eBird key is saved, see README.md");
+	}
 	if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
 	const data = await res.json();
 	if (!Array.isArray(data)) throw new Error(`${new URL(url).host} did not return a list`);
@@ -36,8 +39,9 @@ async function loadBirdLog() {
 }
 
 async function loadObservations(config) {
-	const key = process.env.EBIRD_API_KEY;
-	if (!key) throw new Error("EBIRD_API_KEY is not set");
+	// A key saved as a network secret in Claude's cloud environment replaces this
+	// placeholder on the way out. An environment variable works too.
+	const key = process.env.EBIRD_API_KEY || "placeholder";
 	const lists = [];
 	for (const region of config.regions) {
 		const query = new URLSearchParams({
